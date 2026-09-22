@@ -1,0 +1,13 @@
+{
+  "name": "zerograusuniforme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website premium da Zerograus — Uniformes Escolares (HTML/CSS/JS estático)",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --bind 0.0.0.0",
+    "test": "node teste-site.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
