@@ -58,13 +58,15 @@ describe("whatsapp message", () => {
     expect(message).toMatch(/pendentes de validação/);
   });
 
-  it("omits a shipping amount that has not been confirmed", () => {
+  it("never quotes a zero delivery fee as a price", () => {
     const freeCart = cartFixture({
       pricing: { subtotal: 600000, shipping: 0, shippingWaived: true, total: 600000, freeShippingThreshold: 500000 },
     });
     const message = buildWhatsAppMessage({ cart: freeCart, orderRef: "ZG-261213-CD34" });
-    expect(message).toContain("Entrega: a confirmar");
     expect(message).not.toContain("Entrega (estimada): 0");
+    // A waived fee is stated as free, with the rule that waived it — not left
+    // ambiguous, which is what "a confirmar" implied before.
+    expect(message).toContain("Entrega: gratuita");
   });
 
   it("includes optional customer detail only when provided", () => {
@@ -140,5 +142,49 @@ describe("order reference", () => {
   it("is not sequential across calls", () => {
     const refs = new Set(Array.from({ length: 50 }, () => makeOrderRef()));
     expect(refs.size).toBeGreaterThan(40);
+  });
+});
+
+describe("shipping line", () => {
+  function message(pricing: CartSummary["pricing"]): string {
+    return buildWhatsAppMessage({
+      cart: cartFixture({ pricing }),
+      orderRef: "ZG-261213-ABCD",
+    });
+  }
+
+  it("says delivery is free, and why, when the threshold waives it", () => {
+    const text = message({
+      subtotal: 600000,
+      shipping: 0,
+      shippingWaived: true,
+      total: 600000,
+      freeShippingThreshold: 500000,
+    });
+    expect(text).toContain("Entrega: gratuita");
+    expect(text).toContain("5 000,00 MT");
+    expect(text).not.toContain("a confirmar");
+  });
+
+  it("prices delivery when it is charged", () => {
+    const text = message({
+      subtotal: 100000,
+      shipping: 25000,
+      shippingWaived: false,
+      total: 125000,
+      freeShippingThreshold: 500000,
+    });
+    expect(text).toContain("Entrega (estimada): 250,00 MT");
+  });
+
+  it("flags delivery as unknown when the price is genuinely zero", () => {
+    const text = message({
+      subtotal: 100000,
+      shipping: 0,
+      shippingWaived: false,
+      total: 100000,
+      freeShippingThreshold: 500000,
+    });
+    expect(text).toContain("a confirmar com a loja");
   });
 });

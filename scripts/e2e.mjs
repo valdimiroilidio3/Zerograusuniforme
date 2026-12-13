@@ -195,15 +195,21 @@ async function main() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ lines: [{ productId: "prd_doesnotexist000", variantId: null, quantity: 1 }] }),
   });
+  // Read defensively: if the route ever returns an error envelope instead of a
+  // cart, the assertion should report that, not throw and abandon the suite.
+  const badCart = badProduct.body?.cart;
   check(
     "unknown product is dropped, not priced",
     badProduct.status === 200 &&
-      badProduct.body.cart.lines.length === 0 &&
-      badProduct.body.cart.pricing.total === 0,
+      Boolean(badCart) &&
+      badCart.lines.length === 0 &&
+      badCart.pricing.total === 0,
+    JSON.stringify(badProduct.body).slice(0, 200),
   );
   check(
     "dropped product is reported to the customer",
-    badProduct.body.cart.issues.some((issue) => /indispon/i.test(issue.message)),
+    Boolean(badCart?.issues?.some((issue) => /indispon/i.test(issue.message))),
+    JSON.stringify(badProduct.body).slice(0, 200),
   );
 
   /* ------------------------------ admin auth ---------------------------- */

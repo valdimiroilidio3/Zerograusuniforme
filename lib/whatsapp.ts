@@ -49,11 +49,18 @@ export function buildWhatsAppMessage(input: WhatsAppOrderInput): string {
   blocks.push("");
   blocks.push("*RESUMO (estimativa)*");
   blocks.push(`Subtotal: ${formatMZNChat(cart.pricing.subtotal)}`);
-  blocks.push(
-    cart.pricing.shipping === 0
-      ? `Entrega: a confirmar`
-      : `Entrega (estimada): ${formatMZNChat(cart.pricing.shipping)}`,
-  );
+  // Three distinct cases: waived by policy, priced, and genuinely unknown.
+  // Saying "a confirmar" for a waived delivery reads like a gap in the shop's
+  // answer, and hides the reason the total did not move.
+  if (cart.pricing.shippingWaived) {
+    blocks.push(
+      `Entrega: gratuita (acima de ${formatMZNChat(cart.pricing.freeShippingThreshold)})`,
+    );
+  } else if (cart.pricing.shipping > 0) {
+    blocks.push(`Entrega (estimada): ${formatMZNChat(cart.pricing.shipping)}`);
+  } else {
+    blocks.push("Entrega: a confirmar com a loja");
+  }
   blocks.push(`Total estimado: *${formatMZNChat(cart.pricing.total)}*`);
 
   const details: string[] = [];

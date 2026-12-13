@@ -17,6 +17,7 @@ export function CartDrawer() {
   if (!isOpen) return null;
 
   const lines = summary?.lines ?? [];
+  const issues = summary?.issues ?? [];
   const empty = lines.length === 0;
 
   return (
@@ -69,6 +70,22 @@ export function CartDrawer() {
             <p role="alert" className="mb-4 border border-ember/30 bg-ember/[0.08] px-3 py-2 text-xs text-ember">
               {error}
             </p>
+          )}
+
+          {/*
+            Lines the server dropped (sold out since the tab was opened, variant
+            retired, article unpublished). Without this the customer would watch
+            an item vanish from the basket with no explanation.
+          */}
+          {issues.length > 0 && (
+            <ul
+              role="status"
+              className="mb-4 space-y-1 border border-warn/30 bg-warn/[0.07] px-3 py-2 text-xs text-warn"
+            >
+              {issues.map((issue) => (
+                <li key={issue.key + issue.message}>{issue.message}</li>
+              ))}
+            </ul>
           )}
 
           <ul className="flex flex-col divide-y divide-bone/[0.08]">
