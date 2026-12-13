@@ -3,19 +3,40 @@ import { PRODUCT_STATUSES, CART_LIMITS } from "./constants";
 
 /* ------------------------------- Cart ---------------------------------- */
 
-export const cartLineSchema = z.object({
-  productId: z.string().min(3).max(64),
-  variantId: z.string().min(3).max(64).nullable(),
-  quantity: z.number().int().min(1).max(CART_LIMITS.maxQuantityPerLine),
-});
+/**
+ * A cart line carries identity and quantity — nothing else.
+ *
+ * Strict so that a client sending `unitPrice`, `total` or `name` is rejected
+ * rather than quietly ignored. The server resolves every price from the
+ * database, so such a field could never have an effect; rejecting it makes that
+ * unambiguous instead of leaving a caller believing their price was accepted.
+ */
+export const cartLineSchema = z
+  .object({
+    productId: z.string().min(3).max(64),
+    variantId: z.string().min(3).max(64).nullable(),
+    quantity: z.number().int().min(1).max(CART_LIMITS.maxQuantityPerLine),
+  })
+  .strict();
 
-export const cartRequestSchema = z.object({
-  lines: z.array(cartLineSchema).max(CART_LIMITS.maxLines),
-  postcode: z.string().trim().max(40).optional(),
-  city: z.string().trim().max(80).optional(),
-  notes: z.string().trim().max(600).optional(),
-  customerName: z.string().trim().max(80).optional(),
-});
+/**
+ * Strict by design.
+ *
+ * These endpoints take only ids and quantities plus a little optional customer
+ * detail. Without `.strict()` an unknown key (a nested `customer` object, a
+ * mistyped `total`, a stale client sending `price`) is dropped silently — the
+ * request still succeeds, which hides the mistake and makes it look as though
+ * the data was used. Here it fails loudly instead. Note that prices are never
+ * read from the body at all: they are always recomputed from the database.
+ */
+export const cartRequestSchema = z
+  .object({
+    lines: z.array(cartLineSchema).max(CART_LIMITS.maxLines),
+    city: z.string().trim().max(80).optional(),
+    notes: z.string().trim().max(600).optional(),
+    customerName: z.string().trim().max(80).optional(),
+  })
+  .strict();
 
 export type CartRequestBody = z.infer<typeof cartRequestSchema>;
 

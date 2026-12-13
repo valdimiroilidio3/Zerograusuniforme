@@ -19,6 +19,7 @@ process.env.ZG_DB_PATH = TMP_DB;
 const { getDb, closeDb, run, many } = await import("@/lib/db");
 const { priceCart } = await import("@/lib/cart");
 const { getProductById, queryCatalog, resolveCartLines } = await import("@/lib/repo/catalog");
+const { cartRequestSchema } = await import("@/lib/validation");
 const { createProduct, setProductStatus, hasPublishedDemoProducts } = await import(
   "@/lib/repo/products"
 );
@@ -289,5 +290,34 @@ describe("demo mode detection", () => {
       setProductStatus(row.id, "archived");
     }
     expect(hasPublishedDemoProducts()).toBe(false);
+  });
+});
+
+describe("request schema strictness", () => {
+  it("accepts the shape the UI actually sends", () => {
+    const parsed = cartRequestSchema.safeParse({
+      lines: [{ productId: "prd_a", variantId: "var_a", quantity: 1 }],
+      customerName: "Ana",
+      city: "Maputo",
+      notes: "Entregar à tarde",
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it("rejects unknown keys instead of dropping them", () => {
+    // A nested customer object is the mistake this guards against: silently
+    // ignoring it produced a message with no customer details at all.
+    const parsed = cartRequestSchema.safeParse({
+      lines: [{ productId: "prd_a", variantId: null, quantity: 1 }],
+      customer: { name: "Ana" },
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it("never accepts a client-supplied price", () => {
+    const parsed = cartRequestSchema.safeParse({
+      lines: [{ productId: "prd_a", variantId: null, quantity: 1, unitPrice: 1 }],
+    });
+    expect(parsed.success).toBe(false);
   });
 });
