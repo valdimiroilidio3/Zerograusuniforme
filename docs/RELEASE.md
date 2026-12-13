@@ -1,0 +1,98 @@
+# Release
+
+## Environment variables
+
+| Variable | Required | Purpose | Where |
+| --- | --- | --- | --- |
+| `STORE_WHATSAPP_NUMBER` | **Yes** | Official WhatsApp number, digits only with country code (`258840000000`). Read server-side; takes precedence over the admin panel | Runtime |
+| `NEXT_PUBLIC_SITE_URL` | **Yes** in production | Canonical origin used for metadata, sitemap, robots and OG (`https://zerograus.co.mz`) | Build + runtime |
+| `NEXT_PUBLIC_STORE_EMAIL` | No | Fallback shop email for the footer/contact page | Build + runtime |
+| `ADMIN_EMAIL` | No | Admin login email created by `npm run db:seed` (default `admin@zerograus.co.mz`) | Seed only |
+| `ADMIN_PASSWORD` | No | If unset, seeding generates a random password and prints it once | Seed only |
+| `ZG_DB_PATH` | No | Override the SQLite file location (default `storage/zerograus.db`) | Runtime |
+| `NEXT_PUBLIC_STORE_WHATSAPP_NUMBER` | No | Browser-visible fallback; prefer the server-side variable | Build + runtime |
+
+Nothing else is required. There is no secret key in the client bundle; the only
+`NEXT_PUBLIC_*` values are a public email and an optional public phone number.
+
+**Fail-closed behaviour:** with no valid WhatsApp number, `POST /api/orders`
+returns 503 with an explicit message and the checkout button is disabled. The
+site never fabricates a number.
+
+## First deploy
+
+```bash
+npm ci
+npm run build
+
+# one-off, on the server that owns storage/
+npm run db:seed                    # or ADMIN_EMAIL=… ADMIN_PASSWORD=… npm run db:seed
+STORE_WHATSAPP_NUMBER=258… npm start
+```
+
+`storage/` must be a **persistent, writable volume** (SQLite plus uploads). On
+platforms with an ephemeral filesystem (e.g. Vercel's serverless functions) the
+database resets on deploy — either mount a volume or migrate to PostgreSQL
+before launch.
+
+## Launch checklist
+
+- [ ] `STORE_WHATSAPP_NUMBER` set and tested on a real device
+- [ ] `NEXT_PUBLIC_SITE_URL` set to the production origin
+- [ ] Real catalogue loaded through `/admin` (names, SKUs, prices, photography)
+- [ ] Real variant matrix confirmed by the store
+- [ ] Shipping cost and free-shipping threshold replaced with the store's policy
+- [ ] `npm run db:go-live` — archives every demo article; refuses to run until
+      real articles are published
+- [ ] Demo banner gone from the storefront; demo product pages now `noindex`
+- [ ] Admin password rotated; `ADMIN_PASSWORD` unset in the environment
+- [ ] `storage/` backed up on a schedule
+- [ ] `npm run lint && npm run typecheck && npm test && npm run build` green
+- [ ] `npm run e2e` green against the production build
+- [ ] Lighthouse / Core Web Vitals checked on a mid-range phone
+
+## Migrating to PostgreSQL
+
+All SQL is confined to `lib/db/index.ts` and `lib/repo/*`. Replace the
+`node:sqlite` calls with a `pg` pool, translate the dialect (see
+[DATA-MODEL.md](DATA-MODEL.md)), keep the integer-cent convention, and add RLS
+policies if the database is ever exposed directly. Nothing in `app/` or
+`components/` needs to change.
+
+## What was verified in this environment
+
+**Executed and passing**
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | 0 errors, 0 warnings |
+| `npm run typecheck` | clean |
+| `npm test` | **60 passed** (money, WhatsApp, cart+DB integration, contrast) |
+| `npm run build` | success; 103 kB shared JS, 3D in a lazy chunk |
+| `npm run e2e` | **50 assertions passed** against a running server |
+| Seed / idempotency | 14 products, 6 categories, 34 images generated locally |
+| Security headers | CSP, HSTS, nosniff, frame-deny present on responses |
+| Upload traversal | blocked (404) |
+| Unauthenticated admin read/write | 401 |
+| Missing CSRF header | 403 |
+| Admin CRUD round-trip | create → duplicate-SKU 409 → negative price 422 → publish → visible on storefront → archive → hidden → delete |
+| Money formatting | deterministic, byte-identical server/client |
+
+**Not executed — stated plainly**
+
+| Item | Why | What was done instead |
+| --- | --- | --- |
+| Automated **visual** regression (screenshot diff) | No browser binary or system NSS libraries are obtainable in this sandbox; the Playwright/Chrome-for-Testing CDN is outside the network allowlist, and there is no root access to install `libnss3` | Verified rendered HTML structurally: titles, H1s, no duplicate ids, all `<img>` have `alt`, design tokens present in compiled CSS, contrast ratios computed and unit-tested |
+| **Interactive** 3D hero verification | Same — requires a WebGL context | Scene code-split and gated behind capability checks; a full static SVG fallback is the default path and is server-rendered |
+| Lighthouse / CWV field numbers | Needs a browser | Bundle sizes measured; no blocking third-party requests; imagery pre-optimised |
+| RLS policies | SQLite has no row-level security; access control is enforced in the server layer | Every admin route resolves the session server-first; documented in SECURITY.md |
+| Real-device WhatsApp hand-off | Needs a phone | Message construction and `wa.me` encoding are unit-tested (single encoding, decoded byte-for-byte) |
+
+## Operational scripts
+
+| Command | Effect |
+| --- | --- |
+| `npm run db:seed` | Creates schema + demo catalogue + admin. Idempotent; `--force` regenerates |
+| `npm run db:reset -- --yes` | **Destructive.** Drops all tables, deletes uploaded images. Refuses without `--yes` |
+| `npm run db:go-live -- --confirm` | Archives all demo articles. Refuses if no real article is published |
+| `npm run e2e` | Integration suite against a running server |
