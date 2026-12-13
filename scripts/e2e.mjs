@@ -150,13 +150,30 @@ async function main() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       lines: [{ productId: purchaseProductId, variantId: variantIds[0] ?? null, quantity: 2 }],
-      postcode: "0000",
+      customerName: "Cliente de Teste",
+      city: "Maputo",
     }),
   });
   check(
-    "order intent priced from DB, unknown fields ignored",
+    "order intent priced from DB",
     forgedPrice.status === 200 || forgedPrice.status === 503,
     `status ${forgedPrice.status} ${JSON.stringify(forgedPrice.body).slice(0, 120)}`,
+  );
+
+  // Unknown fields are rejected, not silently dropped: a client that sends a
+  // price must be told it had no effect rather than left believing it did.
+  const strayField = await json("/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      lines: [{ productId: purchaseProductId, variantId: variantIds[0] ?? null, quantity: 1 }],
+      total: 1,
+    }),
+  });
+  check(
+    "unknown order field rejected with 422",
+    strayField.status === 422,
+    `status ${strayField.status}`,
   );
 
   if (forgedPrice.status === 200) {
