@@ -38,12 +38,17 @@ export function ProductTable({
   csrf,
   onEdit,
   onRefresh,
+  onCreate,
+  filtered,
 }: {
   rows: AdminRow[] | null;
   loading: boolean;
   csrf: () => Promise<string | null>;
   onEdit: (row: AdminRow) => void;
   onRefresh: (tone: "ok" | "error", message: string) => void;
+  onCreate: () => void;
+  /** True when a search or status filter is narrowing an otherwise full list. */
+  filtered: boolean;
 }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<AdminRow | null>(null);
@@ -115,12 +120,36 @@ export function ProductTable({
   }
 
   if (!rows || rows.length === 0) {
+    /*
+     * Two different situations, two different next actions. An empty catalogue
+     * needs "create the first article"; an over-filtered one needs the filters
+     * cleared. Showing the wrong one sends the store manager in circles.
+     */
     return (
       <div className="mt-6 rounded-sm border border-dashed border-white/15 px-6 py-14 text-center">
-        <p className="text-[0.9375rem] text-[#efece5]">Sem artigos para estes filtros</p>
-        <p className="mt-1.5 text-[0.8125rem] text-[#8b8b93]">
-          Ajuste a pesquisa ou crie o primeiro artigo do catálogo.
-        </p>
+        {filtered ? (
+          <>
+            <p className="text-[0.9375rem] text-[#efece5]">Sem artigos para estes filtros</p>
+            <p className="mt-1.5 text-[0.8125rem] text-[#8b8b93]">
+              Nenhum artigo corresponde à pesquisa ou ao estado selecionado.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-[0.9375rem] text-[#efece5]">O catálogo está vazio</p>
+            <p className="mx-auto mt-1.5 max-w-[46ch] text-[0.8125rem] leading-relaxed text-[#8b8b93]">
+              Crie o primeiro artigo para começar. Pode guardá-lo como rascunho e publicá-lo quando
+              estiver pronto — nada aparece na loja até ser publicado.
+            </p>
+            <button
+              type="button"
+              onClick={onCreate}
+              className="mt-5 inline-flex h-9 items-center gap-2 rounded-sm bg-[#efece5] px-4 text-[0.8125rem] font-medium text-[#060607] transition-colors hover:bg-white"
+            >
+              Criar primeiro artigo
+            </button>
+          </>
+        )}
       </div>
     );
   }

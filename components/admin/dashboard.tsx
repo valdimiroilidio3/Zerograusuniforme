@@ -320,6 +320,8 @@ export function AdminDashboard({
                   rows={rows}
                   loading={loadingRows}
                   csrf={csrf}
+                  filtered={Boolean(query.trim()) || statusFilter !== "all" || Boolean(categoryFilter)}
+                  onCreate={() => setEditing("new")}
                   onEdit={(row) => setEditing(row)}
                   onRefresh={(tone, message) => {
                     flash(tone, message);
