@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HeroStage } from "@/components/store/three/hero-stage";
+import { HeroPhoto } from "@/components/store/three/hero-photo";
 import { ProductCard } from "@/components/store/product-card";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowRight, Crosshair, WhatsAppIcon } from "@/components/ui/marks";
@@ -40,6 +40,26 @@ const PROCESS = [
   },
 ];
 
+/**
+ * Preload the hero's smallest AVIF.
+ *
+ * Without this the browser only discovers the image when it parses the <picture>
+ * inside the client component, which costs a round trip on the largest element
+ * on the page. React renders this into <head>.
+ */
+function HeroPreload() {
+  return (
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imageSrcSet="/media/hero/hero-01-960.avif 960w, /media/hero/hero-01-1600.avif 1600w, /media/hero/hero-01-2400.avif 2400w"
+      imageSizes="100vw"
+      fetchPriority="high"
+    />
+  );
+}
+
 export default async function HomePage() {
   let categories: ReturnType<typeof listCategories> = [];
   let featured: Awaited<ReturnType<typeof queryCatalog>>["items"] = [];
@@ -60,11 +80,19 @@ export default async function HomePage() {
 
   return (
     <>
+      <HeroPreload />
       {/* ------------------------------- HERO ------------------------------- */}
       <section className="relative -mt-[calc(var(--header-h)+26px)] overflow-hidden">
-        <div className="absolute inset-0">
-          <HeroStage />
-        </div>
+        {/*
+          Art direction: the photograph IS the composition. Its subject sits in
+          the right third and the left falls to near-black, which is exactly
+          where the headline goes. There is no second hero beneath this one —
+          a WebGL layer used to sit here, but an art-directed photograph is
+          sharper, weighs a fraction as much, and renders on every device, so
+          the specimen was removed rather than kept as a parallel path nobody
+          would choose.
+        */}
+        <HeroPhoto />
 
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgba(6,6,7,0.96),transparent_58%)]" />
 

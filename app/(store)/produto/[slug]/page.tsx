@@ -5,8 +5,9 @@ import { getProductBySlug, getRelatedProducts } from "@/lib/repo/catalog";
 import { getSettings } from "@/lib/repo/settings";
 import { formatMZNDetailed } from "@/lib/money";
 import { ProductPurchase } from "@/components/store/product-purchase";
+import { ProductGallery } from "@/components/store/product-gallery";
 import { ProductCard } from "@/components/store/product-card";
-import { Crosshair, WhatsAppIcon } from "@/components/ui/marks";
+import { WhatsAppIcon } from "@/components/ui/marks";
 import { ButtonLink } from "@/components/ui/button";
 import { absoluteUrl, SITE } from "@/lib/site";
 
@@ -80,7 +81,6 @@ export default async function ProductPage({ params }: Params) {
         }
       : null;
 
-  const cover = product.images[0] ?? null;
 
   return (
     <div className="shell pb-24 pt-8">
@@ -121,54 +121,27 @@ export default async function ProductPage({ params }: Params) {
       <div className="mt-8 grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         {/* ------------------------------ gallery ---------------------------- */}
         <div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-graphite">
-            {cover ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={cover.imageUrl}
-                alt={cover.altText || `${product.name} — imagem do artigo`}
-                className="h-full w-full object-cover"
-                fetchPriority="high"
-                decoding="async"
-              />
-            ) : (
-              <div className="grid h-full place-items-center">
-                <div className="text-center">
-                  <Crosshair className="mx-auto text-ice/50" />
-                  <p className="technical mt-3 text-[0.625rem] uppercase tracking-[0.14em] text-smoke">
-                    fotografia pendente
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Only a demo plate may be labelled as one — real photography
-                must never carry a disclaimer that says it is fake. */}
-            {product.isDemo && (
-              <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-xs bg-ink/75 px-2 py-1 backdrop-blur-sm">
-                <span className="technical text-[0.5625rem] uppercase tracking-[0.14em] text-warn">
-                  imagem de demonstração
-                </span>
-              </div>
-            )}
-          </div>
-
-          {product.images.length > 1 && (
-            <ul className="mt-3 grid grid-cols-4 gap-3">
-              {product.images.map((image) => (
-                <li key={image.id} className="relative aspect-square overflow-hidden rounded-xs bg-graphite">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={image.imageUrl}
-                    alt={image.altText}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+          <ProductGallery
+            productName={product.name}
+            demo={product.isDemo}
+            images={product.images.map((image) => {
+              // Photographs are pre-built under /media/products and carry a
+              // srcset; the technical plate is a single upload.
+              const match = /^\/media\/products\/([a-z0-9-]+)-(\d+)\.(?:avif|webp)$/.exec(
+                image.imageUrl,
+              );
+              return {
+                id: image.id,
+                base: match ? `/media/products/${match[1]}` : null,
+                url: image.imageUrl,
+                alt: image.altText,
+                width: image.width ?? null,
+                height: image.height ?? null,
+                blurData: image.blurData ?? null,
+                kind: match ? "foto" : "ficha",
+              } as const;
+            })}
+          />
         </div>
 
         {/* ------------------------------ details ---------------------------- */}

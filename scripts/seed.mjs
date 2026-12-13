@@ -24,6 +24,19 @@ const storageDir = path.join(root, "storage");
 const uploadsDir = path.join(storageDir, "uploads");
 const dbPath = process.env.ZG_DB_PATH ?? path.join(storageDir, "zerograus.db");
 
+/*
+ * Photography derived by `npm run images` from assets/photography/.
+ *
+ * When a product has a photograph, it becomes the primary image and the
+ * technical plate is kept as the second shot — the drawing is genuinely useful
+ * (it names every panel and measurement), so the product page shows both:
+ * photograph first, spec sheet after.
+ */
+const mediaManifest = await fs
+  .readFile(path.join(root, "public", "media", "manifest.json"), "utf8")
+  .then(JSON.parse)
+  .catch(() => ({ products: {}, hero: [] }));
+
 const slugify = (input) =>
   input
     .normalize("NFD")
@@ -76,6 +89,18 @@ async function writeImage(buffer, name) {
   };
 }
 
+/** Photograph record from the manifest, or null when this SKU has no master. */
+function photoFor(slug) {
+  const entry = mediaManifest.products?.[slug];
+  if (!entry) return null;
+  return {
+    imageUrl: `${entry.base}-840.avif`,
+    width: entry.width,
+    height: entry.height,
+    blurData: entry.blurData,
+  };
+}
+
 console.log("\nZERO GRAUS® — seed de catálogo de demonstração\n");
 
 /* ------------------------------ categories ------------------------------ */
@@ -118,6 +143,15 @@ for (const [index, product] of PRODUCTS.entries()) {
   const images = [];
   const variants = [];
   let variantCounter = 1;
+
+  // Photograph first (it is what a shopper recognises), plate second.
+  const photo = photoFor(product.slug);
+  if (photo) {
+    images.push({
+      ...photo,
+      altText: `${product.name} — fotografia de demonstração`,
+    });
+  }
 
   for (const [paletteIndex, entry] of product.palette.entries()) {
     const plate = await garmentPlate({

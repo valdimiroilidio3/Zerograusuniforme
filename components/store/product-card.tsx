@@ -2,11 +2,15 @@ import Link from "next/link";
 import { formatMZN } from "@/lib/money";
 import type { ProductSummary } from "@/lib/types";
 import { Crosshair } from "@/components/ui/marks";
+import { SmartImage } from "./media/smart-image";
 
 /**
- * Catalogue card. Uses a plain <img> rather than next/image because product
- * imagery is delivered by the authenticated uploads route (already WebP,
- * immutable-cached) and must not be re-encoded per request.
+ * Catalogue card.
+ *
+ * Two image paths on purpose: catalogue photography is pre-built AVIF/WebP with
+ * a width srcset (SmartImage), while files uploaded through the admin panel are
+ * a single optimised file served from /api/uploads — there is nothing to choose
+ * between, so they stay a plain <img>.
  */
 export function ProductCard({
   product,
@@ -23,7 +27,19 @@ export function ProductCard({
         aria-label={`${product.name} — ${formatMZN(product.basePrice)}`}
       >
         <div className="relative aspect-[4/5] overflow-hidden rounded-xs bg-graphite">
-          {product.primaryImage ? (
+          {product.photo ? (
+            <SmartImage
+              base={product.photo.base}
+              alt={`${product.name} — fotografia`}
+              width={product.photo.width}
+              height={product.photo.height}
+              blurData={product.photo.blurData}
+              priority={priority}
+              sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 45vw"
+              className="h-full w-full"
+              imgClassName="transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+            />
+          ) : product.primaryImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={product.primaryImage}
