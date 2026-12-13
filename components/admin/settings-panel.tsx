@@ -31,9 +31,13 @@ export function SettingsPanel({
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const effective = initial.whatsappEffective;
-  const envOverride = Boolean(
-    process.env.NEXT_PUBLIC_STORE_WHATSAPP_NUMBER && effective && initial.storeWhatsapp !== effective,
-  );
+  /*
+   * The server resolves the number as `STORE_WHATSAPP_NUMBER || stored panel
+   * value`. If the two disagree, an environment variable is winning — this is
+   * detected from server-supplied values rather than a NEXT_PUBLIC_ build flag,
+   * which would be absent whenever only the server-side variable is set.
+   */
+  const envOverride = Boolean(effective && initial.storeWhatsapp !== effective);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -93,10 +97,19 @@ export function SettingsPanel({
         </p>
 
         {effective ? (
-          <p className="technical mt-3 rounded-xs border border-[#9fe870]/25 bg-[#9fe870]/[0.05] px-3 py-2 text-[0.6875rem] text-[#9fe870]">
-            em uso: +{effective}
-            {envOverride ? " (definido por variável de ambiente)" : " (a partir do painel)"}
-          </p>
+          <div className="mt-3 rounded-xs border border-[#9fe870]/25 bg-[#9fe870]/[0.05] px-3 py-2">
+            <p className="technical text-[0.6875rem] text-[#9fe870]">
+              em uso: +{effective}
+              {envOverride ? " (definido por variável de ambiente)" : " (a partir do painel)"}
+            </p>
+            {envOverride && (
+              <p className="mt-2 text-[0.75rem] leading-relaxed text-[#f2c14e]">
+                O número em uso vem da variável de ambiente e sobrepõe-se a este campo. Altere{" "}
+                <code className="technical">STORE_WHATSAPP_NUMBER</code> no servidor para o mudar —
+                guardar aqui não terá efeito.
+              </p>
+            )}
+          </div>
         ) : (
           <p className="technical mt-3 rounded-xs border border-[#f2c14e]/25 bg-[#f2c14e]/[0.05] px-3 py-2 text-[0.6875rem] text-[#f2c14e]">
             nenhum número válido configurado
