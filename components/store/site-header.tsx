@@ -14,7 +14,7 @@ const NAV = [
   { href: "/contacto", label: "Contacto" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ demoMode = false }: { demoMode?: boolean }) {
   const { count, openCart } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -43,11 +43,15 @@ export function SiteHeader() {
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-50">
-        <div className="border-b border-warn/25 bg-[#141310] px-4 py-1.5 text-center">
-          <p className="technical text-[0.625rem] uppercase tracking-[0.16em] text-warn/90">
-            Catálogo de demonstração — preços e imagens ilustrativos
-          </p>
-        </div>
+        {/* Shown only while the storefront still contains demo articles; a
+            fully real catalogue must not announce itself as a demo. */}
+        {demoMode && (
+          <div className="border-b border-warn/25 bg-[#141310] px-4 py-1.5 text-center">
+            <p className="technical text-[0.625rem] uppercase tracking-[0.16em] text-warn/90">
+              Catálogo de demonstração — preços e imagens ilustrativos
+            </p>
+          </div>
+        )}
 
         <header
           className={clsx(

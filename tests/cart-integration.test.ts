@@ -16,9 +16,12 @@ const TMP_DB = path.join(os.tmpdir(), `zg-test-${process.pid}.db`);
 process.env.ZG_DB_PATH = TMP_DB;
 
 // Imported after ZG_DB_PATH is set so lib/db picks up the temp file.
-const { getDb, closeDb, run } = await import("@/lib/db");
+const { getDb, closeDb, run, many } = await import("@/lib/db");
 const { priceCart } = await import("@/lib/cart");
 const { getProductById, queryCatalog, resolveCartLines } = await import("@/lib/repo/catalog");
+const { createProduct, setProductStatus, hasPublishedDemoProducts } = await import(
+  "@/lib/repo/products"
+);
 
 const PRODUCT_A = "prd_test_a";
 const VARIANT_A_M = "var_test_a_m";
@@ -243,5 +246,48 @@ describe("resolveCartLines", () => {
     expect(errors[0]).toContain("Produto indisponível");
     // Must not echo the full internal id back into user-facing text.
     expect(errors[0]).not.toContain("prd_unknown_abcdef");
+  });
+});
+
+describe("demo mode detection", () => {
+  const write = (over: {
+    sku: string;
+    isDemo: boolean;
+    status: "draft" | "published";
+  }): Parameters<typeof createProduct>[0] => ({
+    name: `Artigo ${over.sku}`,
+    sku: over.sku,
+    slug: "",
+    description: "",
+    categoryId: null,
+    basePrice: 100000,
+    status: over.status,
+    sortOrder: 0,
+    isDemo: over.isDemo,
+    images: [],
+    variants: [],
+  });
+
+  it("is driven by published demo articles, not by a constant", () => {
+    // The seeded fixture already has one published demo article.
+    expect(hasPublishedDemoProducts()).toBe(true);
+
+    // A draft is invisible on the storefront, so it changes nothing.
+    createProduct(write({ sku: "ZG-T-DEMO-DRAFT", isDemo: true, status: "draft" }));
+    expect(hasPublishedDemoProducts()).toBe(true);
+
+    // A real article is never counted as demo...
+    const real = createProduct(
+      write({ sku: "ZG-T-REAL", isDemo: false, status: "published" }),
+    );
+    expect(real.isDemo).toBe(false);
+
+    // ...and archiving every published demo switches the banner off.
+    for (const row of many<{ id: string }>(
+      "SELECT id FROM products WHERE is_demo = 1 AND status = 'published'",
+    )) {
+      setProductStatus(row.id, "archived");
+    }
+    expect(hasPublishedDemoProducts()).toBe(false);
   });
 });

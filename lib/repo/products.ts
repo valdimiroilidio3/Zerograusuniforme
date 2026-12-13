@@ -294,6 +294,20 @@ export function deleteProduct(id: string): void {
   run("DELETE FROM products WHERE id = ?", id);
 }
 
+/**
+ * True while any published article is still flagged as demo.
+ *
+ * The storefront uses this to decide whether to show the demo banner: once the
+ * store goes live the banner disappears on its own, rather than depending on
+ * someone remembering to remove it.
+ */
+export function hasPublishedDemoProducts(): boolean {
+  const row = one<{ count: number }>(
+    "SELECT COUNT(*) AS count FROM products WHERE is_demo = 1 AND status = 'published'",
+  );
+  return (row?.count ?? 0) > 0;
+}
+
 export function productExistsBySlug(slug: string, excludeId?: string): boolean {
   const row = excludeId
     ? one("SELECT 1 FROM products WHERE slug = ? AND id <> ?", slug, excludeId)

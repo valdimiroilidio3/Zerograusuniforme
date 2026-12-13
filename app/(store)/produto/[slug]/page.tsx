@@ -142,11 +142,15 @@ export default async function ProductPage({ params }: Params) {
               </div>
             )}
 
-            <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-xs bg-ink/75 px-2 py-1 backdrop-blur-sm">
-              <span className="technical text-[0.5625rem] uppercase tracking-[0.14em] text-warn">
-                imagem de demonstração
-              </span>
-            </div>
+            {/* Only a demo plate may be labelled as one — real photography
+                must never carry a disclaimer that says it is fake. */}
+            {product.isDemo && (
+              <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-xs bg-ink/75 px-2 py-1 backdrop-blur-sm">
+                <span className="technical text-[0.5625rem] uppercase tracking-[0.14em] text-warn">
+                  imagem de demonstração
+                </span>
+              </div>
+            )}
           </div>
 
           {product.images.length > 1 && (

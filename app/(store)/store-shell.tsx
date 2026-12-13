@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/store/site-footer";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { listCategories } from "@/lib/repo/catalog";
 import { getSettings } from "@/lib/repo/settings";
+import { hasPublishedDemoProducts } from "@/lib/repo/products";
 
 export const dynamic = "force-dynamic";
 
@@ -18,19 +19,21 @@ export default async function StoreShell({ children }: { children: React.ReactNo
   let categories: { name: string; slug: string }[] = [];
   let whatsapp: string | null = null;
   let storeEmail = "";
+  let demoMode = false;
 
   try {
     categories = listCategories().map((c) => ({ name: c.name, slug: c.slug }));
     const settings = getSettings();
     whatsapp = settings.whatsappEffective;
     storeEmail = settings.storeEmail;
+    demoMode = hasPublishedDemoProducts();
   } catch {
     // A cold or unavailable database must not take the whole storefront down.
   }
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader demoMode={demoMode} />
       <main id="conteudo">{children}</main>
       <SiteFooter whatsapp={whatsapp} storeEmail={storeEmail} categories={categories} />
       <CartDrawer />
