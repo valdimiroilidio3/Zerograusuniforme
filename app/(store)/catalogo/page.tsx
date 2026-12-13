@@ -231,8 +231,10 @@ export default async function CatalogPage({
       )}
 
       <p className="technical mt-16 text-[0.5625rem] uppercase leading-relaxed tracking-[0.14em] text-smoke">
-        {sortKeys.length} ordenações disponíveis · imagens de demonstração · preços em MZN, sujeitos a
-        confirmação pela loja
+        {sortKeys.length} ordenações disponíveis
+        {/* Only claim demo imagery when this page actually contains some. */}
+        {result?.items.some((item) => item.isDemo) ? " · imagens de demonstração" : ""} · preços
+        em MZN, sujeitos a confirmação pela loja
       </p>
     </div>
   );
