@@ -44,7 +44,9 @@ before launch.
 - [ ] Shipping cost and free-shipping threshold replaced with the store's policy
 - [ ] `npm run db:go-live` — archives every demo article; refuses to run until
       real articles are published
-- [ ] Demo banner gone from the storefront; demo product pages now `noindex`
+- [ ] Demo banner gone from the storefront — this happens automatically once
+      no published article is flagged `is_demo`, so it is a check, not a task
+- [ ] Demo product pages now `index, follow` and appear in `sitemap.xml`
 - [ ] Admin password rotated; `ADMIN_PASSWORD` unset in the environment
 - [ ] `storage/` backed up on a schedule
 - [ ] `npm run lint && npm run typecheck && npm test && npm run build` green
@@ -67,9 +69,11 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | --- | --- |
 | `npm run lint` | 0 errors, 0 warnings |
 | `npm run typecheck` | clean |
-| `npm test` | **60 passed** (money, WhatsApp, cart+DB integration, contrast) |
+| `npm test` | **72 passed** (money, sizes, WhatsApp, cart+DB integration, contrast) |
 | `npm run build` | success; 103 kB shared JS, 3D in a lazy chunk |
 | `npm run e2e` | **54 assertions passed**, run 5× against `next start` |
+| Go-live behaviour | Verified both states on a production build: with demo articles published the banner, the image disclaimer and `noindex` are present; after archiving them the banner disappears and a real article is `index, follow` and in the sitemap |
+| Social card | Rendered the OG PNG and inspected it: 1200×630, brand sans, correct copy |
 | Seed / idempotency | 14 products, 6 categories, 34 images generated locally |
 | Security headers | CSP, HSTS, nosniff, frame-deny present on responses |
 | Upload traversal | blocked (404) |
