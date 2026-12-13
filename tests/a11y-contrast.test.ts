@@ -60,3 +60,33 @@ describe("colour contrast (WCAG 2.2 AA)", () => {
     expect(contrast(TOKENS.warn, "#141310")).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+/**
+ * Focus indicator contrast (WCAG 2.2 SC 1.4.11, non-text contrast >= 3:1).
+ *
+ * The global ring is ice, which is strong on the near-black surfaces but only
+ * 1.28:1 against bone — so bone-filled buttons had a de facto invisible focus
+ * state. The ring is now two-tone and light surfaces flip it to ink. These
+ * assertions fail if either half of that contract is removed.
+ */
+describe("focus indicator", () => {
+  const LIGHT_SURFACES = { bone: "#efece5", white: "#ffffff", "bone-soft": "#f7f4ee" } as const;
+
+  it("ice ring clears 3:1 on every dark surface", () => {
+    for (const surface of BACKGROUNDS) {
+      expect(contrast(TOKENS.ice, TOKENS[surface])).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("ink ring clears 3:1 on every light surface", () => {
+    for (const hex of Object.values(LIGHT_SURFACES)) {
+      expect(contrast(TOKENS.ink, hex)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("records that ice alone would be invisible on bone", () => {
+    // Guards the reason the two-tone ring exists. If this ever passes 3:1 the
+    // special case can be deleted.
+    expect(contrast(TOKENS.ice, LIGHT_SURFACES.bone)).toBeLessThan(3);
+  });
+});

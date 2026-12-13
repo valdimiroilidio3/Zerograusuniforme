@@ -97,10 +97,30 @@
     color: #05080b;
   }
 
+  /*
+   * Focus ring that survives both worlds.
+   *
+   * The palette is mostly near-black, where an ice-blue ring reads at ~13:1.
+   * But several primary CTAs are bone-on-ink, and the light sections in the
+   * admin panel are near-white — ice on bone is only 1.28:1, which is
+   * effectively no indicator at all. A two-tone ring solves this without
+   * juggling per-background overrides: a dark outer halo (from the shadow)
+   * separates the light ring from any surface, so one of the two always
+   * clears the 3:1 non-text contrast requirement.
+   */
   :focus-visible {
     outline: 2px solid var(--color-ice);
-    outline-offset: 3px;
+    outline-offset: 2px;
     border-radius: 1px;
+    box-shadow:
+      0 0 0 2px rgba(6, 6, 7, 0.95),
+      0 0 0 6px rgba(169, 216, 255, 0.28);
+  }
+
+  /* On light surfaces the ice ring is invisible, so flip it to ink. */
+  .on-light :focus-visible,
+  [data-surface="light"] :focus-visible {
+    outline-color: var(--color-ink);
   }
 
   /* Form controls inherit the dark language */
