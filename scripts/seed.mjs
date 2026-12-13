@@ -62,7 +62,9 @@ function upsertCategory(category) {
 }
 
 async function writeImage(buffer, name) {
-  const filename = `${name}.webp`;
+  // Demo plates are prefixed so they can be committed (see .gitignore) while
+  // real photography uploaded through /admin stays out of version control.
+  const filename = `demo-${name}.webp`;
   await fs.writeFile(path.join(uploadsDir, filename), buffer);
   const meta = await sharp(buffer).metadata();
   const blur = await sharp(buffer).resize({ width: 16 }).blur(1.2).webp({ quality: 30 }).toBuffer();

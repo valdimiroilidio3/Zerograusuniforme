@@ -20,7 +20,14 @@ export async function GET(
 ) {
   const { file } = await params;
 
-  if (!/^[a-z0-9]{8,64}\.(webp|jpg|jpeg|png|avif)$/i.test(file)) {
+  // Strict allowlist: lowercase alphanumerics and hyphens, followed by a known
+  // image extension. This rejects every traversal form (dots, slashes, encoded
+  // separators arrive already decoded OR are rejected by the character class)
+  // and any attempt to serve an executable or script extension.
+  if (!/^[a-z0-9][a-z0-9-]{0,79}\.(webp|jpg|jpeg|png|avif)$/i.test(file)) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+  if (file.includes("..") || file.includes("/") || file.includes("\\")) {
     return new NextResponse("Not found", { status: 404 });
   }
 

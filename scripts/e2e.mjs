@@ -197,7 +197,13 @@ async function main() {
   });
   check(
     "unknown product is dropped, not priced",
-    badProduct.status === 200 && badProduct.body.cart.lines.length === 0,
+    badProduct.status === 200 &&
+      badProduct.body.cart.lines.length === 0 &&
+      badProduct.body.cart.pricing.total === 0,
+  );
+  check(
+    "dropped product is reported to the customer",
+    badProduct.body.cart.issues.some((issue) => /indispon/i.test(issue.message)),
   );
 
   /* ------------------------------ admin auth ---------------------------- */
