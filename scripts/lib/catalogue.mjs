@@ -27,7 +27,7 @@ export const CATEGORIES = [
     slug: "polos",
     name: "Polos",
     description: "Polos em malha de algodão com gola canelada, para fardamento diário.",
-    plate: { accent: "#8f9a86", surface: "bone" },
+    plate: { accent: "#8f9a86", surface: "dark" },
     sortOrder: 20,
   },
   {
@@ -48,7 +48,7 @@ export const CATEGORIES = [
     slug: "batas-e-aventais",
     name: "Batas & Aventais",
     description: "Batas e aventais para cozinha, clínica e atendimento ao público.",
-    plate: { accent: "#a89a7c", surface: "bone" },
+    plate: { accent: "#a89a7c", surface: "dark" },
     sortOrder: 50,
   },
   {
@@ -73,8 +73,8 @@ export const PRODUCTS = [
       "Camisa operacional de manga longa com colarinho estruturado, pala de botões e dois bolsos de peito. Corte recto pensado para uso prolongado em turno. Confeccionada em Moçambique pela ZERO GRAUS.",
     basePrice: 245000,
     palette: [
-      { name: "Azul Petróleo", hex: "#2b3b50", surface: "paper", sizes: ["S", "M", "L", "XL", "XXL"] },
-      { name: "Cinza Chumbo", hex: "#3c4046", surface: "bone", sizes: ["S", "M", "L", "XL"] },
+      { name: "Azul Petróleo", hex: "#2b3b50", surface: "graphite", sizes: ["S", "M", "L", "XL", "XXL"] },
+      { name: "Cinza Chumbo", hex: "#3c4046", surface: "dark", sizes: ["S", "M", "L", "XL"] },
     ],
   },
   {
@@ -102,8 +102,8 @@ export const PRODUCTS = [
       "Polo em malha de algodão com gola canelada, carcela de três botões e bainha dupla. Peça base de fardamento para atendimento e balcão.",
     basePrice: 165000,
     palette: [
-      { name: "Verde Musgo", hex: "#55603f", surface: "paper", sizes: ["XS", "S", "M", "L", "XL"] },
-      { name: "Preto", hex: "#1b1b1e", surface: "bone", sizes: ["S", "M", "L", "XL", "XXL"] },
+      { name: "Verde Musgo", hex: "#55603f", surface: "graphite", sizes: ["XS", "S", "M", "L", "XL"] },
+      { name: "Preto", hex: "#1b1b1e", surface: "dark", sizes: ["S", "M", "L", "XL", "XXL"] },
     ],
   },
   {
@@ -116,7 +116,7 @@ export const PRODUCTS = [
       "Polo de malha técnica leve, com gola reforçada e costuras planas. Pensada para equipas em movimento e lavagens frequentes.",
     basePrice: 185000,
     palette: [
-      { name: "Grafite", hex: "#33363b", surface: "bone", sizes: ["S", "M", "L", "XL"] },
+      { name: "Grafite", hex: "#33363b", surface: "dark", sizes: ["S", "M", "L", "XL"] },
       { name: "Azul Ice", hex: "#5c7f9c", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
     ],
   },
@@ -131,7 +131,7 @@ export const PRODUCTS = [
       "Calça de serviço de corte recto, cintura regulável com presilhas, bolsos laterais e bainha reforçada. Tecido com resistência a abrasão para uso diário.",
     basePrice: 295000,
     palette: [
-      { name: "Preto Técnico", hex: "#1d1e22", surface: "paper", sizes: ["36", "38", "40", "42", "44", "46"] },
+      { name: "Preto Técnico", hex: "#1d1e22", surface: "graphite", sizes: ["36", "38", "40", "42", "44", "46"] },
       { name: "Caqui", hex: "#8d7f63", surface: "dark", sizes: ["38", "40", "42", "44"] },
     ],
   },
@@ -145,8 +145,8 @@ export const PRODUCTS = [
       "Calça cargo com bolsos de perna, reforço nos joelhos e cós com presilhas laterais. Para trabalho de campo e equipas técnicas.",
     basePrice: 325000,
     palette: [
-      { name: "Verde Operacional", hex: "#3f4a38", surface: "bone", sizes: ["38", "40", "42", "44", "46"] },
-      { name: "Grafite", hex: "#2c2e33", surface: "paper", sizes: ["36", "38", "40", "42", "44"] },
+      { name: "Verde Operacional", hex: "#3f4a38", surface: "dark", sizes: ["38", "40", "42", "44", "46"] },
+      { name: "Grafite", hex: "#2c2e33", surface: "graphite", sizes: ["36", "38", "40", "42", "44"] },
     ],
   },
   {
@@ -160,8 +160,8 @@ export const PRODUCTS = [
       "Blusão de trabalho com gola desportiva, dois bolsos de peito com portinhola e fecho central. Camada exterior para turnos noturnos e deslocações.",
     basePrice: 465000,
     palette: [
-      { name: "Charcoal", hex: "#2a2c31", surface: "paper", sizes: ["S", "M", "L", "XL", "XXL"] },
-      { name: "Azul Noite", hex: "#25313f", surface: "bone", sizes: ["M", "L", "XL"] },
+      { name: "Charcoal", hex: "#2a2c31", surface: "graphite", sizes: ["S", "M", "L", "XL", "XXL"] },
+      { name: "Azul Noite", hex: "#25313f", surface: "dark", sizes: ["M", "L", "XL"] },
     ],
   },
   {
@@ -175,7 +175,7 @@ export const PRODUCTS = [
     basePrice: 425000,
     palette: [
       { name: "Osso", hex: "#cfc8b8", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Preto", hex: "#1c1c1f", surface: "bone", sizes: ["M", "L", "XL", "XXL"] },
+      { name: "Preto", hex: "#1c1c1f", surface: "dark", sizes: ["M", "L", "XL", "XXL"] },
     ],
   },
   {
@@ -189,7 +189,7 @@ export const PRODUCTS = [
     basePrice: 265000,
     palette: [
       { name: "Branco Clínico", hex: "#e6e2d8", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Verde Clínico", hex: "#4c6b5c", surface: "paper", sizes: ["S", "M", "L"] },
+      { name: "Verde Clínico", hex: "#4c6b5c", surface: "graphite", sizes: ["S", "M", "L"] },
     ],
   },
   {
@@ -202,7 +202,7 @@ export const PRODUCTS = [
       "Avental de cozinha com peitoril, bolso central de duas divisórias e fita de cintura ajustável. Tecido lavável a alta temperatura.",
     basePrice: 145000,
     palette: [
-      { name: "Linho Escuro", hex: "#3b3a34", surface: "bone", sizes: ["Único"] },
+      { name: "Linho Escuro", hex: "#3b3a34", surface: "dark", sizes: ["Único"] },
       { name: "Areia", hex: "#a89a7c", surface: "dark", sizes: ["Único"] },
     ],
   },
@@ -216,8 +216,8 @@ export const PRODUCTS = [
       "Boné de seis gomos com aba curva e fecho ajustável. Complemento de fardamento para trabalho exterior.",
     basePrice: 95000,
     palette: [
-      { name: "Preto", hex: "#1a1a1d", surface: "bone", sizes: ["Único"] },
-      { name: "Azul Petróleo", hex: "#2b3b50", surface: "paper", sizes: ["Único"] },
+      { name: "Preto", hex: "#1a1a1d", surface: "dark", sizes: ["Único"] },
+      { name: "Azul Petróleo", hex: "#2b3b50", surface: "graphite", sizes: ["Único"] },
     ],
   },
   {
@@ -230,7 +230,7 @@ export const PRODUCTS = [
       "Saco de serviço com asa reforçada, base estruturada e bolso interior. Para transporte de ferramenta e material de turno.",
     basePrice: 195000,
     palette: [
-      { name: "Grafite", hex: "#2f3136", surface: "bone", sizes: ["Único"] },
+      { name: "Grafite", hex: "#2f3136", surface: "dark", sizes: ["Único"] },
       { name: "Caqui", hex: "#8d7f63", surface: "dark", sizes: ["Único"] },
     ],
   },
@@ -245,7 +245,7 @@ export const PRODUCTS = [
     basePrice: 125000,
     palette: [
       { name: "Branco Osso", hex: "#e2ddd1", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Preto", hex: "#191919", surface: "paper", sizes: ["S", "M", "L", "XL", "XXL"] },
+      { name: "Preto", hex: "#191919", surface: "graphite", sizes: ["S", "M", "L", "XL", "XXL"] },
     ],
   },
   {
@@ -259,7 +259,7 @@ export const PRODUCTS = [
     basePrice: 235000,
     palette: [
       { name: "Areia Clara", hex: "#c2b295", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Azul Claro", hex: "#7d93a6", surface: "bone", sizes: ["M", "L", "XL"] },
+      { name: "Azul Claro", hex: "#7d93a6", surface: "dark", sizes: ["M", "L", "XL"] },
     ],
   },
 ];

@@ -8,7 +8,7 @@
 | `NEXT_PUBLIC_SITE_URL` | **Yes** in production | Canonical origin used for metadata, sitemap, robots and OG (`https://zerograus.co.mz`) | Build + runtime |
 | `NEXT_PUBLIC_STORE_EMAIL` | No | Fallback shop email for the footer/contact page | Build + runtime |
 | `ADMIN_EMAIL` | No | Admin login email created by `npm run db:seed` (default `admin@zerograus.co.mz`) | Seed only |
-| `ADMIN_PASSWORD` | No | If unset, seeding generates a random password and prints it once | Seed only |
+| `ADMIN_PASSWORD` | No | If unset, seeding generates a random password and prints it once. Set it to get a reproducible local admin | Seed only |
 | `ZG_DB_PATH` | No | Override the SQLite file location (default `storage/zerograus.db`) | Runtime |
 | `NEXT_PUBLIC_STORE_WHATSAPP_NUMBER` | No | Browser-visible fallback; prefer the server-side variable | Build + runtime |
 
