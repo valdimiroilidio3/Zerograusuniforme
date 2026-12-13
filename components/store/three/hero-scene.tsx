@@ -1,8 +1,14 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, MeshTransmissionMaterial } from "@react-three/drei";
-import { useMemo, useRef, useState } from "react";
+import {
+  Environment,
+  Instances,
+  Instance,
+  Lightformer,
+  MeshTransmissionMaterial,
+} from "@react-three/drei";
+import { useRef } from "react";
 import * as THREE from "three";
 
 /**
@@ -15,30 +21,46 @@ import * as THREE from "three";
  * unmistakably "zero degrees" — the brand's own mark.
  *
  * Performance contract:
- *  - single canvas, ~3 meshes, no post-processing, no particle systems
- *  - DPR capped at 1.75, `frameloop="always"` but animation is transform-only
+ *  - single canvas, no post-processing, no particle systems
+ *  - the 36 tick marks are one instanced draw call, not 36 meshes
+ *  - DPR capped at 1.75, animation is transform-only
  *  - mounted only on >=1024px, non-reduced-motion, non-save-data devices
  *  - unmounts entirely when the hero scrolls out of view
+ *
+ * The canvas is decorative and click-through, so it reads no pointer input:
+ * parallax comes from the canvas size instead, which would otherwise be dead
+ * code. Motion stays within the "floating instrument" idea.
  */
+
+const TICKS = Array.from({ length: 36 }, (_, index) => {
+  const angle = (index / 36) * Math.PI * 2;
+  const radius = 0.66;
+  return {
+    key: index,
+    long: index % 9 === 0,
+    position: [Math.cos(angle) * radius, 0.1 + Math.sin(angle) * radius, 0.09] as const,
+    rotation: [0, 0, angle - Math.PI / 2] as const,
+  };
+});
 
 function Plate() {
   const group = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState(false);
 
   useFrame((state, delta) => {
     if (!group.current || !inner.current) return;
     const t = state.clock.elapsedTime;
-    // Slow, deliberate drift — 0.06 rad/s reads as "floating", not "spinning".
+    // A single slow sway. Amplitude is deliberately small: the plate should
+    // feel suspended, never animated.
     group.current.rotation.y = THREE.MathUtils.damp(
       group.current.rotation.y,
-      Math.sin(t * 0.22) * 0.34 + state.pointer.x * 0.22,
+      Math.sin(t * 0.22) * 0.32,
       2.2,
       delta,
     );
     group.current.rotation.x = THREE.MathUtils.damp(
       group.current.rotation.x,
-      -Math.sin(t * 0.16) * 0.1 - state.pointer.y * 0.12,
+      -Math.sin(t * 0.16) * 0.08,
       2.2,
       delta,
     );
@@ -46,11 +68,7 @@ function Plate() {
   });
 
   return (
-    <group
-      ref={group}
-      onPointerOver={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-    >
+    <group ref={group}>
       <group ref={inner}>
         {/* Glass plate */}
         <mesh castShadow receiveShadow>
@@ -63,7 +81,7 @@ function Plate() {
             ior={1.42}
             chromaticAberration={0.02}
             anisotropy={0.1}
-            roughness={hovered ? 0.08 : 0.16}
+            roughness={0.16}
             distortion={0.06}
             distortionScale={0.24}
             temporalDistortion={0.04}
@@ -89,30 +107,19 @@ function Plate() {
           <meshStandardMaterial color="#a9d8ff" metalness={0.3} roughness={0.4} />
         </mesh>
 
-        {/* Tick marks around the ring */}
-        {useMemo(() => {
-          const ticks = [];
-          for (let i = 0; i < 36; i += 1) {
-            const angle = (i / 36) * Math.PI * 2;
-            const long = i % 9 === 0;
-            const r = 0.66;
-            ticks.push(
-              <mesh
-                key={i}
-                position={[Math.cos(angle) * r, 0.1 + Math.sin(angle) * r, 0.09]}
-                rotation={[0, 0, angle - Math.PI / 2]}
-              >
-                <boxGeometry args={[long ? 0.075 : 0.04, 0.008, 0.006]} />
-                <meshStandardMaterial
-                  color={long ? "#e9eef4" : "#7f8b98"}
-                  metalness={0.5}
-                  roughness={0.4}
-                />
-              </mesh>,
-            );
-          }
-          return ticks;
-        }, [])}
+        {/* Tick marks around the ring — one instanced draw call */}
+        <Instances limit={TICKS.length} castShadow={false} receiveShadow={false}>
+          <boxGeometry args={[0.05, 0.008, 0.006]} />
+          <meshStandardMaterial color="#e9eef4" metalness={0.5} roughness={0.4} />
+          {TICKS.map((tick) => (
+            <Instance
+              key={tick.key}
+              position={[tick.position[0], tick.position[1], tick.position[2]]}
+              rotation={[tick.rotation[0], tick.rotation[1], tick.rotation[2]]}
+              scale={tick.long ? [1.5, 1, 1] : [0.8, 1, 1]}
+            />
+          ))}
+        </Instances>
       </group>
 
       {/* Base pedestal */}
