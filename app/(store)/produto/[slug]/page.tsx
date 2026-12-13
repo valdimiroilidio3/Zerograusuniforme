@@ -183,7 +183,7 @@ export default async function ProductPage({ params }: Params) {
           <div className="mt-5 flex items-baseline gap-3">
             <p className="technical text-[1.4rem] text-bone">{formatMZNDetailed(product.basePrice)}</p>
             <span className="technical text-[0.625rem] uppercase tracking-[0.14em] text-smoke">
-              MZN · preço a confirmar
+              MZN · estimativa
             </span>
           </div>
 
@@ -200,7 +200,13 @@ export default async function ProductPage({ params }: Params) {
                 {soldOut ? (
                   <span className="text-ember">Esgotado</span>
                 ) : (
-                  <span className="text-ok">A confirmar com a loja</span>
+                  <>
+                    {/* We do know the variant matrix, so say "available" rather
+                        than "unknown" — but keep the caveat, because stock is
+                        only reserved when the store answers on WhatsApp. */}
+                    <span className="text-ok">Disponível</span>
+                    <span className="text-smoke"> · confirmação final pela loja</span>
+                  </>
                 )}
               </dd>
             </div>

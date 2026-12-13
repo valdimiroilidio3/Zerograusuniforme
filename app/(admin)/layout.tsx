@@ -3,14 +3,23 @@ import { GeistMono } from "geist/font/mono";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource-variable/archivo/wght.css";
 import "../globals.css";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "Administração — ZERO GRAUS",
     template: "%s — Admin ZERO GRAUS",
   },
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
+  /*
+   * No social card here. The opengraph-image file convention lives inside the
+   * storefront route group, so the admin never inherits it — a login screen
+   * should not advertise the brand's share card.
+   */
+  openGraph: null,
+  twitter: null,
 };
 
 export const viewport: Viewport = {
