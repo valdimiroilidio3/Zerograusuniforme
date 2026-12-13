@@ -69,7 +69,7 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | `npm run typecheck` | clean |
 | `npm test` | **60 passed** (money, WhatsApp, cart+DB integration, contrast) |
 | `npm run build` | success; 103 kB shared JS, 3D in a lazy chunk |
-| `npm run e2e` | **50 assertions passed** against a running server |
+| `npm run e2e` | **54 assertions passed**, run 5× against `next start` |
 | Seed / idempotency | 14 products, 6 categories, 34 images generated locally |
 | Security headers | CSP, HSTS, nosniff, frame-deny present on responses |
 | Upload traversal | blocked (404) |
@@ -87,6 +87,19 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | Lighthouse / CWV field numbers | Needs a browser | Bundle sizes measured; no blocking third-party requests; imagery pre-optimised |
 | RLS policies | SQLite has no row-level security; access control is enforced in the server layer | Every admin route resolves the session server-first; documented in SECURITY.md |
 | Real-device WhatsApp hand-off | Needs a phone | Message construction and `wa.me` encoding are unit-tested (single encoding, decoded byte-for-byte) |
+
+### Run e2e against the production build
+
+`npm run e2e` talks to whatever is on port 3000. Run it against `npm start`,
+not `npm run dev`.
+
+Next's dev compiler regenerates route manifests while files are being compiled,
+and a request that arrives mid-compile can be answered with a 500 even though
+the route is fine. On this machine that produced roughly one spurious failure
+per few runs — always a 500 or an HTML error body where JSON was expected.
+Against the production build the same 54 assertions passed five times in a row,
+in about 0.4 s per run. Any 500 from `next start` is a real bug; a 500 from
+`next dev` during a recompile is not.
 
 ## Operational scripts
 

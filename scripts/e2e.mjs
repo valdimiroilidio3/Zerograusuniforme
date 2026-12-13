@@ -347,7 +347,11 @@ async function main() {
             variants: [],
           }),
         });
-        check("negative price rejected (422)", negPrice.status === 422);
+        check(
+          "negative price rejected (422)",
+          negPrice.status === 422,
+          `got ${negPrice.status} ${JSON.stringify(negPrice.body).slice(0, 180)}`,
+        );
 
         const publish = await json(`/api/admin/products/${newId}`, {
           method: "PATCH",
