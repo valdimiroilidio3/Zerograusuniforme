@@ -1,3 +1,4 @@
+import { formatPhoneDisplay } from "@/lib/phone";
 import Link from "next/link";
 import { STORE } from "@/lib/constants";
 import { Wordmark } from "@/components/ui/marks";
@@ -31,7 +32,7 @@ export function SiteFooter({
                   rel="noopener noreferrer"
                   className="technical text-xs uppercase tracking-[0.12em] text-ice underline-offset-4 hover:underline"
                 >
-                  WhatsApp · +{whatsapp}
+                  WhatsApp · {formatPhoneDisplay(whatsapp)}
                 </a>
               ) : (
                 <p className="technical text-xs uppercase tracking-[0.12em] text-smoke">

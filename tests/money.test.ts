@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatPhoneDisplay } from "@/lib/phone";
 import {
   centsToMeticais,
   formatMZN,
@@ -88,5 +89,25 @@ describe("money", () => {
   it("is exact across a large cart (no float accumulation)", () => {
     const lines = Array.from({ length: 500 }, () => multiply(1999, 7));
     expect(sum(lines)).toBe(500 * 13993);
+  });
+});
+
+describe("phone display", () => {
+  it("groups a Mozambican number for humans", () => {
+    expect(formatPhoneDisplay("258840000000")).toBe("+258 84 000 0000");
+  });
+
+  it("tolerates separators in stored values", () => {
+    expect(formatPhoneDisplay("+258 84 123 4567")).toBe("+258 84 123 4567");
+  });
+
+  it("never drops a digit", () => {
+    for (const input of ["258840000000", "+258841234567", "258840000001"]) {
+      expect(formatPhoneDisplay(input).replace(/\D/g, "")).toBe(input.replace(/\D/g, ""));
+    }
+  });
+
+  it("handles other country codes without inventing a grouping", () => {
+    expect(formatPhoneDisplay("351912345678")).toBe("+351 912 345 678");
   });
 });
