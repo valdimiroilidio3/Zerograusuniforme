@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.local
+.env*.local
+# Runtime SQLite database + WAL files (regenerated with `npm run db:seed`)
+storage/*.db
+storage/*.db-*
+# Uploaded commercial photography: real store photos stay local (see
+# docs/RELEASE.md). The generated DEMO plates ARE tracked because the seeded
+# catalogue references them and a fresh clone must render a complete storefront.
+# They live under storage/uploads/demo/ and are deleted by `db:reset`.
+storage/uploads/*
+!storage/uploads/.gitkeep
+# Generated demo plates are committed (they ship with the seeded catalogue);
+# photographer uploads and any runtime file are ignored.
+!storage/uploads/demo-*
+.arena/
+.DS_Store
