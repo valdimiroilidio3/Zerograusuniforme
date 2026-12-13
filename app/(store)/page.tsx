@@ -84,8 +84,8 @@ export default async function HomePage() {
             is offset into the lower-left on large screens so the object keeps a
             clear field, and re-centres on mobile where the 3D layer is absent.
           */}
-          <div className="relative mt-16 grid gap-10 lg:mt-0 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <div className="max-w-[62rem] lg:max-w-[34rem] xl:max-w-[38rem]">
+          <div className="relative mt-16 lg:mt-0 lg:max-w-[36rem] xl:max-w-[40rem]">
+            <div>
               <h1 className="display text-[clamp(3.4rem,12.2vw,7.4rem)] text-bone">
                 <span className="block">Zero</span>
                 <span className="block text-outline">Graus</span>
@@ -119,31 +119,25 @@ export default async function HomePage() {
                 )}
               </div>
             </div>
-
-            <div className="hidden shrink-0 lg:block">
-              <dl className="grid grid-cols-2 gap-x-10 gap-y-5 border-l border-bone/12 pl-8">
-                <div>
-                  <dt className="label">Produção</dt>
-                  <dd className="mt-1 text-sm text-bone">Maputo</dd>
-                </div>
-                <div>
-                  <dt className="label">Moeda</dt>
-                  <dd className="mt-1 technical text-sm text-bone">MZN</dd>
-                </div>
-                <div>
-                  <dt className="label">Pedidos</dt>
-                  <dd className="mt-1 text-sm text-bone">WhatsApp</dd>
-                </div>
-                <div>
-                  <dt className="label">Colecções</dt>
-                  <dd className="mt-1 technical text-sm text-bone">
-                    {categories.length > 0 ? String(categories.length).padStart(2, "0") : "—"}
-                  </dd>
-                </div>
-              </dl>
-            </div>
           </div>
         </div>
+
+        <dl className="shell relative hidden grid-cols-4 gap-6 border-t border-bone/12 pb-2 pt-5 lg:grid">
+          {[
+            ["Produção", STORE.city],
+            ["Moeda", "MZN"],
+            ["Pedidos", "WhatsApp"],
+            [
+              "Colecções",
+              categories.length > 0 ? String(categories.length).padStart(2, "0") : "—",
+            ],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="label !text-[0.5625rem]">{label}</dt>
+              <dd className="technical mt-1 text-[0.8125rem] text-bone">{value}</dd>
+            </div>
+          ))}
+        </dl>
 
         {/* scroll cue */}
         <div aria-hidden className="shell pointer-events-none relative pb-6">

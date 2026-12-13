@@ -74,9 +74,14 @@ export function HeroStage() {
 
   return (
     <div ref={hostRef} className="absolute inset-0" aria-hidden>
-      {/* Static composition: always painted, hidden only when WebGL takes over. */}
+      {/*
+        Static composition: always painted, hidden only when WebGL takes over.
+        On large screens the specimen shifts right of centre so the headline
+        keeps a clear field on the left; on small screens it settles behind the
+        type, which is what the darker overlay is tuned for.
+      */}
       <div
-        className="absolute inset-0 grid place-items-center transition-opacity duration-700"
+        className="absolute inset-0 grid place-items-center transition-opacity duration-700 lg:place-items-center lg:[justify-items:end] lg:pr-[6%] xl:pr-[10%]"
         style={{ opacity: enabled && mounted ? 0 : 1 }}
       >
         <StaticSpecimen />
@@ -93,7 +98,7 @@ export function HeroStage() {
  */
 function StaticSpecimen() {
   return (
-    <div className="relative h-[min(78vh,760px)] w-[min(86vw,620px)]">
+    <div className="relative h-[min(70vh,700px)] w-[min(86vw,560px)]">
       <div className="absolute inset-0 rounded-[2px] border border-bone/12 bg-[radial-gradient(circle_at_50%_35%,rgba(169,216,255,0.10),transparent_62%)]" />
       <svg viewBox="0 0 400 520" className="absolute inset-0 h-full w-full" aria-hidden>
         <defs>
