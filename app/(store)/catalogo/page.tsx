@@ -162,11 +162,19 @@ export default async function CatalogPage({
 
       {!failed && result && result.items.length > 0 && (
         <>
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-            {result.items.map((product, index) => (
-              <ProductCard key={product.id} product={product} priority={index < 4} />
-            ))}
-          </div>
+          {/* Labelled results region: a screen reader hears where the grid
+              starts and how many articles it holds before the cards. */}
+          <section aria-labelledby="resultados" className="mt-10">
+            <h2 id="resultados" className="sr-only">
+              {result.total} {result.total === 1 ? "artigo" : "artigos"}
+              {result.pageCount > 1 ? `, página ${result.page} de ${result.pageCount}` : ""}
+            </h2>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+              {result.items.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 4} />
+              ))}
+            </div>
+          </section>
 
           {result.pageCount > 1 && (
             <nav aria-label="Paginação" className="mt-16 flex items-center justify-between border-t border-bone/10 pt-6">
