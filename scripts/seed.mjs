@@ -163,7 +163,11 @@ for (const [index, product] of PRODUCTS.entries()) {
       images.push({
         ...colourPhoto,
         altText: `${product.name} — ${tone.name}`,
-        color: entry.code,
+        // Same convention as the variant rows below: the display name, never
+        // the slug. The gallery matches a photograph to the chosen swatch by
+        // string equality, so storing `azul-marinho` here while the swatch
+        // reads `Azul-marinho` silently disabled the whole colour swap.
+        color: tone.name,
       });
     }
 
@@ -180,7 +184,7 @@ for (const [index, product] of PRODUCTS.entries()) {
     images.push({
       ...written,
       altText: `${product.name} — ${tone.name} (ficha técnica de demonstração)`,
-      color: entry.code,
+      color: tone.name,
     });
 
     for (const size of entry.sizes) {

@@ -28,8 +28,16 @@ assets/photography/<produto>--<cor>.webp   masters — committed, ~2.3 MB, q92
         │  npm run images
         ▼
 public/media/products/<produto>--<cor>-{420,840}.{avif,webp}  + LQIP in the manifest
-public/media/hero/hero-01-{960,1600,2400}.{avif,webp}         + poster
+public/media/hero/hero-0{1,2,3}-{960,1600,2400}.{avif,webp}   + poster
 ```
+
+The homepage hero is a **three-still rotation**: `hero-01` (single shirt, the
+LCP), `hero-02` (folded stack) and `hero-03` (skirt and shirt on hangers). It
+cross-fades every 6.5 s, pauses when the tab is hidden, stops for
+`prefers-reduced-motion`, and exposes one in-flow segment per still so a
+visitor can hold a frame. Only the first still is eager and preloaded; the other
+two are lazy. Adding `hero-04.webp` and re-running `npm run images` extends the
+rotation with no code change — the page reads the manifest, capped at four.
 
 **A master is named for the colour it shows.** `polo-escolar--azul-marinho.webp`
 may only ever be used on the navy polo. This is the whole reason the pipeline
@@ -51,6 +59,17 @@ colourway. Two tests guard this:
 Each colour gets **two** images: its own photograph (when one has been shot) and
 its own technical plate, both tagged with the colour in `product_images.color`.
 Choosing a swatch on the product page swaps both, via `ProductColourProvider`.
+
+**The tag is the display name, not the slug** — `Azul-marinho`, matching the
+variant row and therefore the swatch's own label. Storing `azul-marinho` there
+does not throw: the gallery compares strings, finds no match, and quietly keeps
+showing one colour for every swatch. `npm run e2e` now asserts both halves
+(the page opens on its own colourway photo, and images are tagged with the
+display name) so that regression fails the build instead of the shopfront.
+
+Coverage at the time of writing: **23 of 40 colourways have a real photograph**.
+The remaining 17 fall back to their technical plate, which is per-colour and
+correct — no photograph ever stands in for a colour it does not show.
 
 Replacing a product's photography with the store's own: upload it in `/admin`.
 Uploaded images take precedence and are served from `/api/uploads` (single
@@ -108,10 +127,10 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | `npm run typecheck` | clean |
 | `npm test` | **106 passed** (money, sizes, WhatsApp, cart+DB integration, contrast, image pipeline, catalogue) |
 | `npm run build` | success; 103 kB shared JS, no WebGL chunk (removed) |
-| `npm run e2e` | **55 assertions passed** against `next start` |
+| `npm run e2e` | **57 assertions passed** against `next start` |
 | Go-live behaviour | Verified both states on a production build: with demo articles published the banner, the image disclaimer and `noindex` are present; after archiving them the banner disappears and a real article is `index, follow` and in the sitemap |
 | Social card | Rendered the OG PNG and inspected it: 1200×630, brand sans, correct copy |
-| Seed / idempotency | 14 products, 6 categories, 34 images generated locally |
+| Seed / idempotency | 18 products, 6 categories, 63 images (23 colourway photographs + 40 technical plates) generated locally |
 | Security headers | CSP, HSTS, nosniff, frame-deny present on responses |
 | Upload traversal | blocked (404) |
 | Unauthenticated admin read/write | 401 |
@@ -124,7 +143,8 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | Item | Why | What was done instead |
 | --- | --- | --- |
 | Automated **visual** regression (screenshot diff) in CI | The Playwright CDN is outside the network allowlist and there is no root to install `libnss3` | Design was verified by screenshotting the production build with a Chromium obtained from npm (`@sparticuz/chromium`, system libs extracted from its own `al2023.tar.br`) driven by `puppeteer-core`, then inspecting at 1440 / 834 / 390 px. That harness is not committed — it was a one-off review, not a test |
-| **3D hero** | Removed by request | The WebGL scene, its chunk gating and the SVG specimen are gone; the hero is a preloaded AVIF photograph in a server component. `three`, `@react-three/*` and `@types/three` were uninstalled |
+| **3D hero** | Removed by request | The WebGL scene, its chunk gating and the SVG specimen are gone. `three`, `@react-three/*` and `@types/three` were uninstalled; the hero is now a three-still rotation of preloaded AVIFs |
+| Colourway photography, 17 of 40 | Only ten images can be generated per session on this harness | Each missing colourway keeps its own technical plate, which is colour-correct by construction. A photo is never substituted across colours |
 | Lighthouse / CWV field numbers | Needs a browser | Bundle sizes measured; no blocking third-party requests; imagery pre-optimised |
 | RLS policies | SQLite has no row-level security; access control is enforced in the server layer | Every admin route resolves the session server-first; documented in SECURITY.md |
 | Real-device WhatsApp hand-off | Needs a phone | Message construction and `wa.me` encoding are unit-tested (single encoding, decoded byte-for-byte) |

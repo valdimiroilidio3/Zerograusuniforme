@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { Hero } from "@/components/store/hero";
 import { NextIntake } from "@/components/store/next-intake";
@@ -52,6 +54,44 @@ const PROCESS = [
 ];
 
 /**
+ * Hero stills, read from the generated manifest.
+ *
+ * Reading the manifest (rather than hard-coding three filenames) means adding a
+ * `hero-04.webp` master and running `npm run images` is enough to extend the
+ * rotation — no code change, and no silent reference to a file that is not
+ * there.
+ */
+const HERO_ALTS = [
+  "Camisa de uniforme escolar suspensa sobre fundo escuro",
+  "Conjunto de uniforme: camisa branca, saia azul e polo verde",
+  "Saia pregueada azul e camisa branca em cabides",
+];
+
+function heroStills(): { base: string; poster: string; alt: string }[] {
+  const alts = HERO_ALTS;
+  try {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "public", "media", "manifest.json"), "utf8"),
+    ) as { hero?: { base: string; poster: string }[] };
+    return (manifest.hero ?? []).slice(0, 4).map((entry, index) => ({
+      base: entry.base,
+      poster: entry.poster,
+      alt: alts[index] ?? "Uniforme escolar ZERO GRAUS",
+    }));
+  } catch {
+    // A missing manifest must not cost the homepage its photograph. This is the
+    // still the page preloads, so it is the one guaranteed to be on disk.
+    return [
+      {
+        base: "/media/hero/hero-01",
+        poster: "/media/hero/hero-01-poster.webp",
+        alt: HERO_ALTS[0],
+      },
+    ];
+  }
+}
+
+/**
  * Preload the hero's smallest AVIF.
  *
  * The hero is the largest element on the page and its picture lives inside a
@@ -64,7 +104,7 @@ function HeroPreload() {
       rel="preload"
       as="image"
       type="image/avif"
-      imageSrcSet="/media/hero/hero-01-960.avif 960w, /media/hero/hero-01-1600.avif 1600w, /media/hero/hero-01-2400.avif 2400w"
+      imageSrcSet="/media/hero/hero-01-960.avif 960w, /media/hero/hero-01-1600.avif 1600w"
       imageSizes="100vw"
       fetchPriority="high"
     />
@@ -109,7 +149,7 @@ export default async function HomePage() {
     <>
       <HeroPreload />
 
-      <Hero whatsapp={whatsapp} productCount={totalProducts} />
+      <Hero whatsapp={whatsapp} productCount={totalProducts} images={heroStills()} />
 
       <div className="bg-ink pb-8">
         <NextIntake target={NEXT_INTAKE} label="Próxima entrada · listas de turma" />
