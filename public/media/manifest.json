@@ -1,5 +1,21 @@
 {
   "products": {
+    "blusao-de-fato--azul-marinho": {
+      "base": "/media/products/blusao-de-fato--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAAAwAQCdASoMAA8AA8BmJZwAA3AA/vDrvxIQi/4TlrgsGcOQvIagPmZKAAA=",
+      "slug": "blusao-de-fato",
+      "colour": "azul-marinho"
+    },
+    "calca-de-fato--azul-marinho": {
+      "base": "/media/products/calca-de-fato--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAAAwAQCdASoMAA8AA8BmJZwAA3AA/vD8USeqn/DfEw4LFR7htApVGuAAAAA=",
+      "slug": "calca-de-fato",
+      "colour": "azul-marinho"
+    },
     "calca-de-fato--cinza-escuro": {
       "base": "/media/products/calca-de-fato--cinza-escuro",
       "width": 840,
@@ -96,12 +112,68 @@
       "slug": "colete-de-uniforme",
       "colour": "azul-marinho"
     },
+    "colete-de-uniforme--cinza-escuro": {
+      "base": "/media/products/colete-de-uniforme--cinza-escuro",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoMAA8AA8BmJaQAAxf9dRiYAAD+9J1JDkek4EsTJ+xcnWAMWAqSMjt7AAA=",
+      "slug": "colete-de-uniforme",
+      "colour": "cinza-escuro"
+    },
     "colete-de-uniforme--vermelho-escola": {
       "base": "/media/products/colete-de-uniforme--vermelho-escola",
       "width": 840,
       "height": 1050,
       "blurData": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoMAA8AA8BmJYgCdAEPAnqvSgAA/vNQuNxf2PjwoTAlHFIHgv5NzOPBCBhGiYfnFl5C537E8lMAAA==",
       "slug": "colete-de-uniforme",
+      "colour": "vermelho-escola"
+    },
+    "fato-completo-manga-comprida--azul-marinho": {
+      "base": "/media/products/fato-completo-manga-comprida--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAACQAQCdASoMAA8AA8BmJZwAAsfyZoAA/vXaN9bSrFNxkuP1btDfCo46XFYdW2AA",
+      "slug": "fato-completo-manga-comprida",
+      "colour": "azul-marinho"
+    },
+    "fato-completo-manga-comprida--cinza-escuro": {
+      "base": "/media/products/fato-completo-manga-comprida--cinza-escuro",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoMAA8AA8BmJZwAAt0Ad6QAAP70tIp8ghU6tE1aPHuTIwCjFVOLl+muFgJfwZTaiyx35AdnAgAAAA==",
+      "slug": "fato-completo-manga-comprida",
+      "colour": "cinza-escuro"
+    },
+    "fato-completo-manga-curta--azul-claro": {
+      "base": "/media/products/fato-completo-manga-curta--azul-claro",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoMAA8AA8BmJZQAAn+Id/IYdAAA/vNTLw05/2HVxUZ8RuQuuKGE8OCAuw5HE2Xydy+uiJ+YtKaZODRaOkBC1JBWAAA=",
+      "slug": "fato-completo-manga-curta",
+      "colour": "azul-claro"
+    },
+    "fato-completo-manga-curta--branco": {
+      "base": "/media/products/fato-completo-manga-curta--branco",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAQCdASoMAA8AA8BmJZwAAlfVqVAAAP7xtEcMGgU9IfcXHrcO/hWQ5ytHz5huR6J/w716CNUpAAAA",
+      "slug": "fato-completo-manga-curta",
+      "colour": "branco"
+    },
+    "laco-de-uniforme--azul-marinho": {
+      "base": "/media/products/laco-de-uniforme--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADQAQCdASoMAA8AA8BmJZwAAud7uxWNAAD+9XKD8SAmc8XNhB+89YOQAAA=",
+      "slug": "laco-de-uniforme",
+      "colour": "azul-marinho"
+    },
+    "laco-de-uniforme--vermelho-escola": {
+      "base": "/media/products/laco-de-uniforme--vermelho-escola",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABwAQCdASoMAA8AA8BmJYgCdAF1AAD+8LUmGnDt/uH/YAVcpI0cfIev87uIgda5HZxikDAA",
+      "slug": "laco-de-uniforme",
       "colour": "vermelho-escola"
     },
     "polo-escolar--azul-marinho": {
@@ -135,6 +207,14 @@
       "blurData": "data:image/webp;base64,UklGRjIAAABXRUJQVlA4ICYAAABQAQCdASoMAA8AA8BmJZwABAAAAP7w/N2IM/m2PVai5iSxv8AAAA==",
       "slug": "polo-manga-comprida",
       "colour": "azul-marinho"
+    },
+    "polo-manga-comprida--verde-escola": {
+      "base": "/media/products/polo-manga-comprida--verde-escola",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAABQAQCdASoMAA8AA8BmJZQABAAAAP7w7RO3UJP29OW1BJ6YxbRLNdM84EAAAA==",
+      "slug": "polo-manga-comprida",
+      "colour": "verde-escola"
     },
     "saia-de-uniforme--azul-marinho": {
       "base": "/media/products/saia-de-uniforme--azul-marinho",
