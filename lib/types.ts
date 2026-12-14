@@ -66,6 +66,13 @@ export interface ProductSummary {
   categorySlug: string | null;
   basePrice: number;
   primaryImage: string | null;
+  /**
+   * When the primary image is a pre-built responsive photograph under
+   * /media/products, this carries its srcset base plus intrinsic size so the
+   * card can reserve the right box. Null for uploads served from /api/uploads,
+   * which are rendered as a single <img>.
+   */
+  photo: { base: string; width: number; height: number; blurData: string | null } | null;
   status: ProductStatus;
   isDemo: boolean;
   updatedAt: string;

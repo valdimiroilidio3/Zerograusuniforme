@@ -71,6 +71,16 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
       },
       {
+        /*
+         * Photographs are content-addressed by build: a new master produces a
+         * new file, and the filename never changes content. Serving them with
+         * max-age=0 would send every visitor back for 20 KB of hero image on
+         * every navigation, so they are cached for a year as immutable.
+         */
+        source: "/media/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/uploads/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },

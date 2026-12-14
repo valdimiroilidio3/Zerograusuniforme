@@ -1,0 +1,64 @@
+{
+  "products": {
+    "camisa-operacional-manga-longa": {
+      "base": "/media/products/camisa-operacional-manga-longa",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADQAQCdASoMAA8AA8BmJZQAAvrfxLxgAAD+9doskNVXteo5NfASzS2hlj8AAA=="
+    },
+    "camisa-operacional-manga-curta": {
+      "base": "/media/products/camisa-operacional-manga-curta",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoMAA8AA8BmJZwAAt0AR/ERgAD+8zXH6sInCUJQ0VWXrU16Oaztyp363zbo4cuJwtMYiAeTdEwo6BAA"
+    },
+    "camisa-manga-curta-linho": {
+      "base": "/media/products/camisa-manga-curta-linho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMAA8AA8BmJZQAAvwKN+i2kQAA/vS2mteP/vuVxqFE+sovhSYBG8/jiMOz8DPZrEMVbqLeBu+WpOHz0BqEhAxbeWE/wAAA"
+    },
+    "polo-servico": {
+      "base": "/media/products/polo-servico",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABQAQCdASoMAA8AA8BmJZwABAAAAP7wymxYNaW+N/D10aWa6w7A/Ao9JNnSXlq5ilzKQIAA"
+    },
+    "polo-tecnica": {
+      "base": "/media/products/polo-tecnica",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACQAQCdASoMAA8AA8BmJZwAAl3GWQAA/vV73oZpOcg3c5Qkk4gWBlREUE7RSCz0pAA="
+    },
+    "calca-cargo-operacional": {
+      "base": "/media/products/calca-cargo-operacional",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACwAQCdASoMAA8AA8BmJZwAAlxbRn4AAP712kzGQnV7gFYlQqM8lXWMeO8zy09ZQAA="
+    },
+    "calca-servico-recta": {
+      "base": "/media/products/calca-servico-recta",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAQCdASoMAA8AA8BmJZwAAt0AmfUv+RAA/vS0iv3ouRFePx04p8m+EipMi5o3i4AAAA=="
+    },
+    "avental-cozinha": {
+      "base": "/media/products/avental-cozinha",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoMAA8AA8BmJZQAAp1NIq/VAAD+9XveKJDgcDaP7fz8GtR4Mx8qNmH0jQVTn4jHAMnSzAAA"
+    },
+    "blusao-operacional": {
+      "base": "/media/products/blusao-operacional",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACQAQCdASoMAA8AA8BmJZwAAtzUqzAA/vbhY/KNImf51QiLgNL3GDKCvOaODHEeF0M2mfdN9jSZbgAA"
+    }
+  },
+  "hero": [
+    {
+      "base": "/media/hero/hero-01",
+      "poster": "/media/hero/hero-01-poster.webp"
+    }
+  ]
+}

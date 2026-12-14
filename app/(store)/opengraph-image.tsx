@@ -27,7 +27,28 @@ async function loadFont(file: string): Promise<ArrayBuffer | null> {
   }
 }
 
+/**
+ * The hero photograph, embedded as a data URL.
+ *
+ * Read from public/media rather than the master so the card ships the same
+ * render the site does. If the file is missing the card still renders, just
+ * without photography — a broken share image is worse than a plain one.
+ */
+async function loadHeroPhoto(): Promise<string | null> {
+  try {
+    const buffer = await readFile(
+      // satori decodes PNG/JPEG data URLs reliably; WebP is hit and miss, so the
+      // card uses a pre-encoded 1200x630 JPEG of the hero.
+      path.join(process.cwd(), "public/media/hero/hero-og.jpg"),
+    );
+    return `data:image/jpeg;base64,${buffer.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 export default async function OpengraphImage() {
+  const hero = await loadHeroPhoto();
   const [display, text] = await Promise.all([
     loadFont("Geist-Black.ttf"),
     loadFont("Geist-Regular.ttf"),
@@ -49,19 +70,74 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
+          position: "relative",
           background: "linear-gradient(135deg, #060607 0%, #16171c 62%, #0a0b0e 100%)",
           padding: 72,
           color: "#efece5",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        {hero ? (
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: "1200px",
+              height: "630px",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <img
+              src={hero}
+              alt=""
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "1200px",
+                height: "630px",
+                objectFit: "cover",
+                objectPosition: "72% 50%",
+              }}
+            />
+            {/* Same grade as the site: the left 40% falls to near-black so
+                the headline never sits on the garment. */}
+            <div
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "1200px",
+                height: "630px",
+                background:
+                  "linear-gradient(90deg, #060607 0%, #060607 26%, rgba(6,6,7,0.88) 42%, rgba(6,6,7,0.35) 66%, rgba(6,6,7,0.18) 100%)",
+              }}
+            />
+          </div>
+        ) : null}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            position: "relative",
+          }}
+        >
           <div style={{ fontSize: 26, letterSpacing: 12, textTransform: "uppercase", opacity: 0.85 }}>
             ZERO GRAUS
           </div>
           <div style={{ fontSize: 18, letterSpacing: 5, opacity: 0.4 }}>MAPUTO / MMXXVI</div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            position: "relative",
+          }}
+        >
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div
               style={{

@@ -244,6 +244,7 @@ export function queryCatalog(query: CatalogQuery, pageSize = STOREFRONT_PAGE_SIZ
 
   const items = rows.map((row) => mapSummary(row));
   hydrateVariantSummaries(items);
+  hydratePhotos(items);
 
   const sizeRows = many<{ size: string }>(
     `SELECT DISTINCT v.size AS size
@@ -273,6 +274,7 @@ function mapSummary(row: ProductRow): ProductSummary {
     categorySlug: row.category_slug,
     basePrice: row.base_price,
     primaryImage: row.primary_image,
+    photo: photoFromUrl(row.primary_image),
     status: row.status,
     isDemo: row.is_demo === 1,
     updatedAt: row.updated_at,
@@ -281,6 +283,39 @@ function mapSummary(row: ProductRow): ProductSummary {
     colors: [],
     inStock: true,
   };
+}
+
+/**
+ * Recognises a responsive photograph by its URL shape
+ * (`/media/products/<slug>-840.avif`) and returns the srcset base.
+ *
+ * Uploads served from `/api/uploads` do not match, so they fall through to a
+ * plain single-source <img> — which is correct, because those are already one
+ * optimised file with no wider variants to offer.
+ */
+function photoFromUrl(url: string | null): ProductSummary["photo"] {
+  if (!url) return null;
+  const match = /^\/media\/products\/([a-z0-9-]+)-(\d+)\.(?:avif|webp)$/.exec(url);
+  if (!match) return null;
+  const base = `/media/products/${match[1]}`;
+  const width = 840;
+  return { base, width, height: Math.round(width / (4 / 5)), blurData: null };
+}
+
+/** Attaches the LQIP for every summary whose photo we recognised. */
+function hydratePhotos(items: ProductSummary[]): void {
+  const withPhotos = items.filter((item) => item.photo);
+  if (withPhotos.length === 0) return;
+  const placeholders = withPhotos.map(() => "?").join(",");
+  const rows = many<{ product_id: string; blur_data: string | null }>(
+    `SELECT product_id, blur_data FROM product_images
+      WHERE blur_data IS NOT NULL AND product_id IN (${placeholders})`,
+    ...withPhotos.map((item) => item.id),
+  );
+  const blurById = new Map(rows.map((row) => [row.product_id, row.blur_data]));
+  for (const item of withPhotos) {
+    item.photo!.blurData = blurById.get(item.id) ?? null;
+  }
 }
 
 /** Adds size/colour labels + availability to a batch of summaries (single query). */
@@ -405,6 +440,7 @@ export function getRelatedProducts(product: Product, limit = 4): ProductSummary[
   );
   const items = rows.map(mapSummary);
   hydrateVariantSummaries(items);
+  hydratePhotos(items);
   return items;
 }
 
@@ -450,6 +486,7 @@ export function listAdminProducts(params: {
   );
   const items = rows.map(mapSummary);
   hydrateVariantSummaries(items);
+  hydratePhotos(items);
   return { items, total, page, pageCount };
 }
 

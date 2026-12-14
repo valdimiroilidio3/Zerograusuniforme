@@ -267,6 +267,26 @@
 
 /* --------------------------- Motion primitives -------------------------- */
 
+/*
+ * Hero photography: a 48s drift, slow enough to read as a living still rather
+ * than an animation. Scale stays inside the 8% overscan the component applies,
+ * so an edge is never revealed. Disabled wholesale under reduced motion.
+ */
+@keyframes zg-hero-drift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.05) translate3d(-1.1%, -1.4%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="zg-hero-drift"] {
+    animation: none !important;
+  }
+}
+
 @keyframes zg-marquee {
   from {
     transform: translate3d(0, 0, 0);
