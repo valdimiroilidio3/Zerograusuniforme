@@ -413,3 +413,20 @@
 .admin-surface :focus-visible {
   outline-offset: 2px;
 }
+
+/* Storefront blue palette; scoped so the admin's contrast system is unchanged. */
+.store-theme {
+  --color-ink: #071a35;
+  --color-carbon: #0b2549;
+  --color-graphite: #102f55;
+  --color-slate: #193b61;
+  --color-ash: #2b5378;
+  --color-smoke: #a4b7ca;
+  --color-mist: #cfdfed;
+  --color-bone: #f5faff;
+  --color-ice: #b1dcff;
+  --color-signal: #aad9ff;
+  --color-signal-ink: #071a35;
+}
+.store-theme .light-hero :focus-visible,
+.store-theme .light-nav :focus-visible { outline-color: #0758a7; }
