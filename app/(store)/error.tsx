@@ -20,7 +20,7 @@ export default function StoreError({
       <p className="label">Erro</p>
       <h1 className="mt-4 text-2xl tracking-[-0.02em] text-bone">Não foi possível carregar esta página</h1>
       <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-smoke">
-        Ocorreu uma falha temporária. Os artigos no carrinho não foram afectados. Tente novamente.
+        Ocorreu uma falha temporária. Tente novamente ou contacte a loja.
       </p>
       <div className="mt-8 flex gap-3">
         <Button onClick={reset}>Tentar novamente</Button>
