@@ -4,7 +4,6 @@ import "@fontsource-variable/oswald/wght.css";
 import "@fontsource-variable/archivo/wght.css";
 import "../globals.css";
 import { SITE, siteUrl } from "@/lib/site";
-import { CartProvider } from "@/components/store/cart-provider";
 import StoreShell from "./store-shell";
 
 export const metadata: Metadata = {
@@ -51,9 +50,7 @@ export default function StoreRootLayout({ children }: { children: React.ReactNod
         >
           Saltar para o conteúdo
         </a>
-        <CartProvider>
-          <StoreShell>{children}</StoreShell>
-        </CartProvider>
+        <StoreShell>{children}</StoreShell>
       </body>
     </html>
   );
