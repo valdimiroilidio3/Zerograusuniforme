@@ -59,5 +59,29 @@ export const QUOTATION: QuoteGroup[] = [
 ];
 export function whatsappLink(product?: string): string {
   const text = product ? `Olá! Gostaria de saber mais sobre ${product}. Podem confirmar o preço, tamanhos e disponibilidade?` : "Olá! Gostaria de saber mais sobre os uniformes ZERO GRAUS.";
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${configuredWhatsApp()}?text=${encodeURIComponent(text)}`;
+}
+
+/** Public catalogue IDs refer to the actual quotation, never to demo SKUs. */
+export type QuotedProduct = QuoteRow & { id: string; category: string; categoryId: string; image: string | null };
+export const AGE_LABELS = ["3–8 anos", "9–13 anos", "14–19 anos / adultos"] as const;
+export const PRODUCTS: QuotedProduct[] = QUOTATION.flatMap((group) => group.rows.map((row, index) => ({
+  ...row,
+  id: `${group.id}--${row.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+  category: group.name,
+  categoryId: group.id,
+  // Only the category's leading garment has a reasonably matching illustration.
+  image: index === 0 && ["saias", "calcas", "camisas", "polos"].includes(group.id) ? group.image : null,
+})));
+export function findQuotedProduct(id: string) { return PRODUCTS.find(product => product.id === id); }
+/** A single unambiguous amount only; never parse ranges, missing values or annotations. */
+export function quotedAmount(value: string): number | null {
+  if (!/^\d{1,3}(?:\.\d{3})*$/.test(value)) return null;
+  const amount = Number(value.replace(/\./g, ""));
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+}
+export function formatQuote(value: number) { return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} MZN`; }
+export function configuredWhatsApp(): string {
+  const configured = process.env.NEXT_PUBLIC_STORE_WHATSAPP_NUMBER?.replace(/\D/g, "");
+  return configured && /^\d{9,15}$/.test(configured) ? configured : WHATSAPP;
 }

@@ -430,3 +430,8 @@
 }
 .store-theme .light-hero :focus-visible,
 .store-theme .light-nav :focus-visible { outline-color: #0758a7; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: zg-enter 650ms ease-out both; }
+  @keyframes zg-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+}

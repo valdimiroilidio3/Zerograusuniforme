@@ -1,27 +1,14 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/marks";
-import { MAP_URL, WHATSAPP, WHATSAPP_SECONDARY } from "@/lib/quotation";
+import { CartCount } from "@/components/catalog/cart-count";
+import { MobileMenu } from "@/components/catalog/mobile-menu";
+import { MAP_URL, WHATSAPP_SECONDARY, configuredWhatsApp } from "@/lib/quotation";
 
 export default function StoreShell({ children }: { children: React.ReactNode }) {
+  const number = configuredWhatsApp();
   return <>
-    <header className="light-nav relative z-10 border-b border-[#c7ddec] bg-[#f7fbff] text-[#102b4c]">
-      <div className="shell flex min-h-[76px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 sm:min-h-[88px]">
-        <Link href="/" aria-label="ZERO GRAUS — início" className="group flex min-h-11 items-center gap-3">
-          <span className="hidden h-9 w-9 place-items-center rounded-full bg-[#0b3d76] text-xs font-bold tracking-tight text-white sm:grid">0°</span>
-          <span><Wordmark className="text-xl sm:text-2xl" /><span className="mt-1 block text-[8px] font-semibold uppercase tracking-[.28em] text-[#53718e]">Uniformes</span></span>
-        </Link>
-        <nav aria-label="Navegação principal" className="flex items-center gap-3 text-xs font-medium sm:gap-7 sm:text-sm">
-          <Link href="/catalogo" className="inline-flex min-h-11 items-center text-[#234466] transition hover:text-[#006ac1]">Catálogo</Link>
-          <Link href="/contacto" className="inline-flex min-h-11 items-center text-[#234466] transition hover:text-[#006ac1]">A loja</Link>
-          <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0b3d76] px-4 font-semibold text-white transition hover:bg-[#1262ae] sm:px-5">WhatsApp <span aria-hidden>↗</span></a>
-        </nav>
-      </div>
-    </header>
+    <header className="relative z-20 border-b border-[#d8e0dd] bg-[#faf9f6] text-[#102d40]"><div className="shell flex min-h-20 items-center justify-between gap-4"><Link href="/" aria-label="ZERO GRAUS — início" className="flex min-h-11 items-center"><span><Wordmark className="text-2xl" /><span className="mt-1 block text-[8px] uppercase tracking-[.32em] text-[#607e8c]">Uniformes</span></span></Link><nav aria-label="Navegação principal" className="hidden items-center gap-7 text-xs uppercase tracking-[.12em] md:flex"><Link href="/catalogo" className="hover:text-[#2369a0]">Catálogo</Link><Link href="/catalogo#saias" className="hover:text-[#2369a0]">Categorias</Link><Link href="/sobre" className="hover:text-[#2369a0]">A marca</Link><Link href="/contacto" className="hover:text-[#2369a0]">Contactos</Link></nav><div className="flex items-center gap-3 sm:gap-5"><CartCount /><a href={`https://wa.me/${number}`} target="_blank" rel="noopener noreferrer" className="hidden min-h-11 items-center bg-[#102e42] px-5 text-xs text-white hover:bg-[#1c587c] sm:inline-flex">WhatsApp ↗</a><MobileMenu number={number} /></div></div></header>
     <main id="conteudo">{children}</main>
-    <footer className="border-t border-white/10 bg-[#071a35]"><div className="shell grid gap-10 py-16 md:grid-cols-3">
-      <div><Wordmark className="text-2xl" /><p className="mt-5 max-w-xs text-sm leading-6 text-[#bfcee0]">Uniformes escolares. Escolha a sua peça e fale directamente com a nossa equipa.</p></div>
-      <div><p className="label text-[#8bbde7]">Fale connosco</p><a className="mt-4 block text-sm text-white hover:text-[#a9d8ff]" href={`https://wa.me/${WHATSAPP}`}>+258 84 830 4000 ↗</a><a className="mt-3 block text-sm text-white hover:text-[#a9d8ff]" href={`https://wa.me/${WHATSAPP_SECONDARY}`}>+258 86 830 4001 ↗</a></div>
-      <div><p className="label text-[#8bbde7]">Encontre-nos</p><p className="mt-4 text-sm text-[#bfcee0]">N4 · Matola, Moçambique</p><a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-[#a9d8ff] underline underline-offset-4">Abrir no Google Maps ↗</a></div>
-    </div><div className="shell border-t border-white/10 py-5 text-xs text-[#9db3ca]">© {new Date().getFullYear()} ZERO GRAUS UNIFORMES</div></footer>
+    <footer className="bg-[#0b1b25] text-[#eaf0ee]"><div className="shell py-16 sm:py-24"><div className="grid gap-12 md:grid-cols-[2fr_1fr_1fr_1fr]"><div><Wordmark className="text-3xl"/><p className="mt-5 max-w-xs text-sm leading-7 text-[#b8c7cb]">Uniformes para acompanhar cada etapa. Escolha as suas peças e fale directamente com a nossa equipa.</p></div><nav aria-label="Categorias no rodapé"><h2 className="text-[10px] uppercase tracking-[.18em] text-[#93aeb7]">Catálogo</h2><div className="mt-5 flex flex-col gap-3 text-sm"><Link href="/catalogo#saias">Saias</Link><Link href="/catalogo#camisas">Camisas</Link><Link href="/catalogo#polos">Polos e T-shirts</Link><Link href="/catalogo">Todas as peças ↗</Link></div></nav><div><h2 className="text-[10px] uppercase tracking-[.18em] text-[#93aeb7]">Fale connosco</h2><a className="mt-5 block text-sm" href={`https://wa.me/${number}`}>WhatsApp principal ↗</a><a className="mt-3 block text-sm" href={`https://wa.me/${WHATSAPP_SECONDARY}`}>+258 86 830 4001 ↗</a><Link href="/contacto" className="mt-3 block text-sm">Contactos →</Link></div><div><h2 className="text-[10px] uppercase tracking-[.18em] text-[#93aeb7]">Visite-nos</h2><p className="mt-5 text-sm text-[#b8c7cb]">N4 · Matola, Moçambique</p><a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm underline underline-offset-4">Como chegar ↗</a></div></div><div aria-hidden className="mt-20 overflow-hidden whitespace-nowrap font-serif text-[clamp(3.5rem,13vw,12rem)] leading-none tracking-[-.07em] text-white/[.06]">ZERO GRAUS®</div><div className="mt-7 border-t border-white/15 pt-6 text-xs text-[#a6babf]">© {new Date().getFullYear()} ZERO GRAUS UNIFORMES · Moçambique</div></div></footer>
   </>;
 }
