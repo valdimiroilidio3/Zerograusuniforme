@@ -376,7 +376,7 @@ export function CartReview({ whatsappConfigured }: { whatsappConfigured: boolean
               id="customer-notes"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              placeholder="Quantidades por equipa, prazo, personalização…"
+              placeholder="Lista de turma, prazo, cor do emblema…"
               maxLength={600}
             />
           </Field>

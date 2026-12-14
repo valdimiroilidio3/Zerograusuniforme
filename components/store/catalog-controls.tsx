@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { clsx } from "clsx";
+import { labelSize, sortSizes } from "@/lib/sort-sizes";
 import { CloseIcon, SearchIcon } from "@/components/ui/marks";
 import type { SortKey } from "@/lib/types";
 
@@ -185,7 +186,7 @@ export function CatalogControls({
       {sizes.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-bone/[0.07] pt-3">
           <span className="label !text-[0.5625rem]">Tamanho</span>
-          {sizes.map((size) => (
+          {sortSizes(sizes).map((size) => (
             <button
               key={size}
               type="button"
@@ -198,7 +199,9 @@ export function CatalogControls({
                   : "border-bone/15 text-mist hover:border-bone/35 hover:text-bone",
               )}
             >
-              {size}
+              {/* "4" alone is ambiguous on a children's uniform: 4 years or
+                  size 4? The unit is the whole point, so it is always shown. */}
+              {labelSize(size)}
             </button>
           ))}
         </div>

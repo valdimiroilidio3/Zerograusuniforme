@@ -9,12 +9,12 @@ function cartFixture(overrides: Partial<CartSummary> = {}): CartSummary {
         key: "prd_a::var_1",
         productId: "prd_a",
         variantId: "var_1",
-        sku: "ZG-CML-01-001",
-        name: "Camisa Operacional Manga Longa",
-        slug: "camisa-operacional-manga-longa",
+        sku: "ZG-CMC-01-001",
+        name: "Camisa de Uniforme Manga Curta",
+        slug: "camisa-manga-curta",
         image: "/api/uploads/x.webp",
-        size: "M",
-        color: "Azul Petróleo",
+        size: "8",
+        color: "Branco",
         quantity: 2,
         unitPrice: 245000,
         lineTotal: 490000,
@@ -40,10 +40,10 @@ describe("whatsapp message", () => {
     const message = buildWhatsAppMessage({ cart: cartFixture(), orderRef: "ZG-261213-AB12" });
     expect(message).toContain("ZERO GRAUS");
     expect(message).toContain("ZG-261213-AB12");
-    expect(message).toContain("Camisa Operacional Manga Longa");
-    expect(message).toContain("ZG-CML-01-001");
-    expect(message).toContain("Tamanho: M");
-    expect(message).toContain("Cor: Azul Petróleo");
+    expect(message).toContain("Camisa de Uniforme Manga Curta");
+    expect(message).toContain("ZG-CMC-01-001");
+    // Size and colour share one line, separated by a middot.
+    expect(message).toContain("Tamanho: 8 anos · Cor: Branco");
     // The chat formatter uses plain spaces so WhatsApp never collapses them.
     expect(message).toContain("2 × 2 450,00 MT = 4 900,00 MT");
     expect(message).toContain("Subtotal: 4 900,00 MT");
@@ -90,16 +90,16 @@ describe("whatsapp message", () => {
     const cart = cartFixture({
       lines: [
         base.lines[0],
-        { ...base.lines[0], key: "b", productId: "prd_b", sku: "ZG-PSV-03-002", name: "Polo de Serviço", quantity: 1, unitPrice: 165000, lineTotal: 165000, size: "L", color: "Preto" },
-        { ...base.lines[0], key: "c", productId: "prd_c", sku: "ZG-BON-11-001", name: "Boné de Serviço", quantity: 3, unitPrice: 95000, lineTotal: 285000, size: "Único", color: null },
+        { ...base.lines[0], key: "b", productId: "prd_b", sku: "ZG-POL-04-002", name: "Polo de Uniforme", quantity: 1, unitPrice: 165000, lineTotal: 165000, size: "10", color: "Azul-marinho" },
+        { ...base.lines[0], key: "c", productId: "prd_c", sku: "ZG-BON-18-001", name: "Boné Escolar", quantity: 3, unitPrice: 95000, lineTotal: 285000, size: "Único", color: null },
       ],
       pricing: { subtotal: 940000, shipping: 0, shippingWaived: true, total: 940000, freeShippingThreshold: 500000 },
       itemCount: 6,
     });
     const message = buildWhatsAppMessage({ cart, orderRef: "ZG-261213-EF56" });
-    expect(message).toContain("1. Camisa Operacional Manga Longa");
-    expect(message).toContain("2. Polo de Serviço");
-    expect(message).toContain("3. Boné de Serviço");
+    expect(message).toContain("1. Camisa de Uniforme Manga Curta");
+    expect(message).toContain("2. Polo de Uniforme");
+    expect(message).toContain("3. Boné Escolar");
     expect(message).not.toContain("Cor: null");
   });
 });

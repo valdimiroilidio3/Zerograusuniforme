@@ -15,7 +15,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import sharp from "sharp";
-import { CATEGORIES, PRODUCTS } from "./lib/catalogue.mjs";
+import { CATEGORIES, PRODUCTS, colour } from "./lib/catalogue.mjs";
+import { colourProfile, typeFor } from "./lib/colours.mjs";
 import { garmentPlate, categoryPlate } from "./lib/art.mjs";
 
 const force = process.argv.includes("--force");
@@ -27,24 +28,15 @@ const dbPath = process.env.ZG_DB_PATH ?? path.join(storageDir, "zerograus.db");
 /*
  * Photography derived by `npm run images` from assets/photography/.
  *
- * When a product has a photograph, it becomes the primary image and the
- * technical plate is kept as the second shot — the drawing is genuinely useful
- * (it names every panel and measurement), so the product page shows both:
- * photograph first, spec sheet after.
+ * When a colourway has a photograph, it becomes the first image for that colour
+ * and the technical plate follows — the drawing is genuinely useful (it names
+ * every panel and measurement). Each colour slots its own photo and its own
+ * plate, so choosing a swatch swaps both.
  */
 const mediaManifest = await fs
   .readFile(path.join(root, "public", "media", "manifest.json"), "utf8")
   .then(JSON.parse)
   .catch(() => ({ products: {}, hero: [] }));
-
-const slugify = (input) =>
-  input
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 72);
 
 await fs.mkdir(uploadsDir, { recursive: true });
 await fs.copyFile(path.join(root, "lib", "db", "schema.sql"), "/tmp/zg-schema.sql").catch(() => {});
@@ -89,9 +81,17 @@ async function writeImage(buffer, name) {
   };
 }
 
-/** Photograph record from the manifest, or null when this SKU has no master. */
-function photoFor(slug) {
-  const entry = mediaManifest.products?.[slug];
+/**
+ * Photograph for one colourway, or null when that colour has no master.
+ *
+ * Looked up as "<product>--<colour>" because a photograph is only usable if it
+ * shows the right colour. Falling back to the product's own photo would put a
+ * white polo behind a navy swatch, which is the exact failure this store must
+ * not have.
+ */
+function photoFor(slug, colourCode) {
+  const key = `${slug}--${colourCode}`;
+  const entry = mediaManifest.products?.[key];
   if (!entry) return null;
   return {
     imageUrl: `${entry.base}-840.avif`,
@@ -144,37 +144,57 @@ for (const [index, product] of PRODUCTS.entries()) {
   const variants = [];
   let variantCounter = 1;
 
-  // Photograph first (it is what a shopper recognises), plate second.
-  const photo = photoFor(product.slug);
-  if (photo) {
-    images.push({
-      ...photo,
-      altText: `${product.name} — fotografia de demonstração`,
-    });
-  }
+  /*
+   * One technical plate per colour, always built from the school colour book.
+   *
+   * The plate is per-colour on purpose: it is the only image that shows this
+   * exact garment in this exact colour, and it is what a parent checks when the
+   * school list says "azul-marinho". The photograph (added above) shows the
+   * product shape; the plate shows the colourway.
+   */
+  for (const entry of product.palette) {
+    const tone = colour(entry.code);
+    const profile = colourProfile(entry.code);
+    const garmentType = typeFor(entry.code, product.type, product.slug);
 
-  for (const [paletteIndex, entry] of product.palette.entries()) {
+    // Photograph of this colourway, when one has been shot.
+    const colourPhoto = photoFor(product.slug, entry.code);
+    if (colourPhoto) {
+      images.push({
+        ...colourPhoto,
+        altText: `${product.name} — ${tone.name}`,
+        color: entry.code,
+      });
+    }
+
     const plate = await garmentPlate({
-      slug: `${product.slug}-${slugify(entry.name)}`,
-      type: product.type,
+      slug: `${product.slug}-${entry.code}`,
+      type: garmentType,
       surface: entry.surface,
-      accent: entry.hex,
-      swatch: entry.hex,
-      refLabel: `${product.sku} / ${entry.name}`,
+      accent: tone.hex,
+      swatch: tone.hex,
+      refLabel: `${product.sku} / ${tone.name}`,
     });
-    const name = `${product.slug}-${slugify(entry.name)}`.slice(0, 60);
+    const name = `${product.slug}-${entry.code}`.slice(0, 60);
     const written = await writeImage(plate, name);
     images.push({
       ...written,
-      altText: `${product.name} — ${entry.name} (ficha técnica de demonstração)`,
+      altText: `${product.name} — ${tone.name} (ficha técnica de demonstração)`,
+      color: entry.code,
     });
 
     for (const size of entry.sizes) {
       variants.push({
         sku: `${product.sku}-${String(variantCounter).padStart(3, "0")}`,
         size,
-        color: entry.name,
-        colorHex: entry.hex,
+        // The Portuguese display name, so the WhatsApp message and the admin
+        // table both read "Azul-marinho" and never "azul-marinho".
+        color: tone.name,
+        colorHex: tone.hex,
+        // Per-colour copy, not per-product: a parent comparing navy with beige
+        // must be told what is different about the cloth, not shown one text twice.
+        colorNote: profile.description,
+        type: garmentType,
         sortOrder: variants.length,
         // Stock is intentionally left NULL: the store has not confirmed it.
         stockQuantity: null,
@@ -182,7 +202,6 @@ for (const [index, product] of PRODUCTS.entries()) {
       });
       variantCounter += 1;
     }
-    void paletteIndex;
   }
 
   db.prepare(
@@ -211,8 +230,8 @@ for (const [index, product] of PRODUCTS.entries()) {
 
   for (const [imageIndex, image] of images.entries()) {
     db.prepare(
-      `INSERT INTO product_images (id, product_id, image_url, alt_text, width, height, blur_data, sort_order)
-       VALUES (?,?,?,?,?,?,?,?)`,
+      `INSERT INTO product_images (id, product_id, image_url, alt_text, width, height, blur_data, color, sort_order)
+       VALUES (?,?,?,?,?,?,?,?,?)`,
     ).run(
       id("img"),
       productId,
@@ -221,6 +240,7 @@ for (const [index, product] of PRODUCTS.entries()) {
       image.width,
       image.height,
       image.blurData,
+      image.color ?? null,
       imageIndex,
     );
   }
@@ -228,8 +248,8 @@ for (const [index, product] of PRODUCTS.entries()) {
   for (const variant of variants) {
     db.prepare(
       `INSERT INTO product_variants
-        (id, product_id, sku, size, color, color_hex, price_override, stock_quantity, is_available, sort_order)
-       VALUES (?,?,?,?,?,?,NULL,?,?,?)`,
+        (id, product_id, sku, size, color, color_hex, color_note, type, price_override, stock_quantity, is_available, sort_order)
+       VALUES (?,?,?,?,?,?,?,?,NULL,?,?,?)`,
     ).run(
       id("var"),
       productId,
@@ -237,6 +257,8 @@ for (const [index, product] of PRODUCTS.entries()) {
       variant.size,
       variant.color,
       variant.colorHex,
+      variant.colorNote ?? null,
+      variant.type ?? null,
       variant.stockQuantity,
       variant.isAvailable,
       variant.sortOrder,

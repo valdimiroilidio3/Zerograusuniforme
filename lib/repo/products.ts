@@ -10,6 +10,10 @@ export interface VariantWriteInput {
   size: string | null;
   color: string | null;
   colorHex: string | null;
+  /** What this colour is, in the store's words. */
+  colorNote?: string | null;
+  /** Garment type for this colourway, when it differs from the product. */
+  type?: string | null;
   priceOverride: number | null;
   stockQuantity: number | null;
   isAvailable: boolean;
@@ -22,6 +26,8 @@ export interface ImageWriteInput {
   width: number | null;
   height: number | null;
   blurData: string | null;
+  /** Colour code this image depicts; omit for non-colour-specific images. */
+  color?: string | null;
 }
 
 export interface ProductWriteInput {
@@ -156,6 +162,8 @@ export function updateProduct(id: string, input: ProductWriteInput): Product {
           variant.size,
           variant.color,
           variant.colorHex,
+          variant.colorNote ?? null,
+          variant.type ?? null,
           variant.priceOverride,
           variant.stockQuantity,
           variant.isAvailable ? 1 : 0,
@@ -167,14 +175,16 @@ export function updateProduct(id: string, input: ProductWriteInput): Product {
         const newVariantId = newId("var");
         run(
           `INSERT INTO product_variants
-            (id, product_id, sku, size, color, color_hex, price_override, stock_quantity, is_available, sort_order)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (id, product_id, sku, size, color, color_hex, color_note, type, price_override, stock_quantity, is_available, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           newVariantId,
           id,
           variant.sku,
           variant.size,
           variant.color,
           variant.colorHex,
+          variant.colorNote ?? null,
+          variant.type ?? null,
           variant.priceOverride,
           variant.stockQuantity,
           variant.isAvailable ? 1 : 0,
@@ -201,14 +211,16 @@ function insertVariants(productId: string, variants: VariantWriteInput[]): void 
   for (const [index, variant] of variants.entries()) {
     run(
       `INSERT INTO product_variants
-        (id, product_id, sku, size, color, color_hex, price_override, stock_quantity, is_available, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (id, product_id, sku, size, color, color_hex, color_note, type, price_override, stock_quantity, is_available, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       newId("var"),
       productId,
       variant.sku,
       variant.size,
       variant.color,
       variant.colorHex,
+      variant.colorNote ?? null,
+      variant.type ?? null,
       variant.priceOverride,
       variant.stockQuantity,
       variant.isAvailable ? 1 : 0,
@@ -221,8 +233,8 @@ function replaceImages(productId: string, images: ImageWriteInput[]): void {
   run("DELETE FROM product_images WHERE product_id = ?", productId);
   for (const [index, image] of images.entries()) {
     run(
-      `INSERT INTO product_images (id, product_id, image_url, alt_text, width, height, blur_data, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO product_images (id, product_id, image_url, alt_text, width, height, blur_data, color, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       newId("img"),
       productId,
       image.imageUrl,
@@ -230,6 +242,7 @@ function replaceImages(productId: string, images: ImageWriteInput[]): void {
       image.width,
       image.height,
       image.blurData,
+      image.color ?? null,
       index,
     );
   }

@@ -21,10 +21,11 @@ export const SITE = {
     "uniformes",
     "Moçambique",
     "Maputo",
-    "uniformes técnicos",
+    "uniformes escolares",
+    "uniformes escolares Maputo",
     "ZERO GRAUS",
-    "fardamento",
-    "workwear",
+    "uniforme escolar por idade",
+    "uniforme escolar por altura",
   ],
 } as const;
 

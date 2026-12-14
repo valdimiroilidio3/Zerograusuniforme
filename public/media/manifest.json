@@ -1,58 +1,124 @@
 {
   "products": {
-    "camisa-operacional-manga-longa": {
-      "base": "/media/products/camisa-operacional-manga-longa",
+    "calca-de-fato--cinza-escuro": {
+      "base": "/media/products/calca-de-fato--cinza-escuro",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADQAQCdASoMAA8AA8BmJZQAAvrfxLxgAAD+9doskNVXteo5NfASzS2hlj8AAA=="
+      "blurData": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAQCdASoMAA8AA8BmJZwAAt0AmfUv+RAA/vS0iv3ouRFePx04p8m+EipMi5o3i4AAAA==",
+      "slug": "calca-de-fato",
+      "colour": "cinza-escuro"
     },
-    "camisa-operacional-manga-curta": {
-      "base": "/media/products/camisa-operacional-manga-curta",
+    "calca-de-uniforme--azul-marinho": {
+      "base": "/media/products/calca-de-uniforme--azul-marinho",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoMAA8AA8BmJZwAAt0AR/ERgAD+8zXH6sInCUJQ0VWXrU16Oaztyp363zbo4cuJwtMYiAeTdEwo6BAA"
+      "blurData": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAQCdASoMAA8AA8BmJZwAAltIyDgAAP70kLGAMMqewh6VzrQDpgAIAAA=",
+      "slug": "calca-de-uniforme",
+      "colour": "azul-marinho"
     },
-    "camisa-manga-curta-linho": {
-      "base": "/media/products/camisa-manga-curta-linho",
+    "calca-de-uniforme--caqui": {
+      "base": "/media/products/calca-de-uniforme--caqui",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMAA8AA8BmJZQAAvwKN+i2kQAA/vS2mteP/vuVxqFE+sovhSYBG8/jiMOz8DPZrEMVbqLeBu+WpOHz0BqEhAxbeWE/wAAA"
+      "blurData": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACwAQCdASoMAA8AA8BmJZwAAlxbRn4AAP712kzGQnV7gFYlQqM8lXWMeO8zy09ZQAA=",
+      "slug": "calca-de-uniforme",
+      "colour": "caqui"
     },
-    "polo-servico": {
-      "base": "/media/products/polo-servico",
+    "calca-de-uniforme--preto": {
+      "base": "/media/products/calca-de-uniforme--preto",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABQAQCdASoMAA8AA8BmJZwABAAAAP7wymxYNaW+N/D10aWa6w7A/Ao9JNnSXlq5ilzKQIAA"
+      "blurData": "data:image/webp;base64,UklGRi4AAABXRUJQVlA4ICIAAABQAQCdASoMAA8AA8BmJZwABAAAAP7xABQ5Jke93Ubf2AgA",
+      "slug": "calca-de-uniforme",
+      "colour": "preto"
     },
-    "polo-tecnica": {
-      "base": "/media/products/polo-tecnica",
+    "camisa-manga-comprida--azul-marinho": {
+      "base": "/media/products/camisa-manga-comprida--azul-marinho",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACQAQCdASoMAA8AA8BmJZwAAl3GWQAA/vV73oZpOcg3c5Qkk4gWBlREUE7RSCz0pAA="
+      "blurData": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADQAQCdASoMAA8AA8BmJZQAAvrfxLxgAAD+9doskNVXteo5NfASzS2hlj8AAA==",
+      "slug": "camisa-manga-comprida",
+      "colour": "azul-marinho"
     },
-    "calca-cargo-operacional": {
-      "base": "/media/products/calca-cargo-operacional",
+    "camisa-manga-curta--branco": {
+      "base": "/media/products/camisa-manga-curta--branco",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACwAQCdASoMAA8AA8BmJZwAAlxbRn4AAP712kzGQnV7gFYlQqM8lXWMeO8zy09ZQAA="
+      "blurData": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoMAA8AA8BmJZwAAt0AR/ERgAD+8zXH6sInCUJQ0VWXrU16Oaztyp363zbo4cuJwtMYiAeTdEwo6BAA",
+      "slug": "camisa-manga-curta",
+      "colour": "branco"
     },
-    "calca-servico-recta": {
-      "base": "/media/products/calca-servico-recta",
+    "casaco-de-uniforme--azul-marinho": {
+      "base": "/media/products/casaco-de-uniforme--azul-marinho",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAQCdASoMAA8AA8BmJZwAAt0AmfUv+RAA/vS0iv3ouRFePx04p8m+EipMi5o3i4AAAA=="
+      "blurData": "data:image/webp;base64,UklGRi4AAABXRUJQVlA4ICIAAABQAQCdASoMAA8AA8BmJZwABAAAAP7xD3glXBpodZjRroAA",
+      "slug": "casaco-de-uniforme",
+      "colour": "azul-marinho"
     },
-    "avental-cozinha": {
-      "base": "/media/products/avental-cozinha",
+    "colete-de-uniforme--azul-marinho": {
+      "base": "/media/products/colete-de-uniforme--azul-marinho",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoMAA8AA8BmJZQAAp1NIq/VAAD+9XveKJDgcDaP7fz8GtR4Mx8qNmH0jQVTn4jHAMnSzAAA"
+      "blurData": "data:image/webp;base64,UklGRjAAAABXRUJQVlA4ICQAAABwAQCdASoMAA8AA8BmJZ1/2AGIAAD+8P/+Bn0BwMTXdQLShAA=",
+      "slug": "colete-de-uniforme",
+      "colour": "azul-marinho"
     },
-    "blusao-operacional": {
-      "base": "/media/products/blusao-operacional",
+    "polo-escolar--azul-marinho": {
+      "base": "/media/products/polo-escolar--azul-marinho",
       "width": 840,
       "height": 1050,
-      "blurData": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACQAQCdASoMAA8AA8BmJZwAAtzUqzAA/vbhY/KNImf51QiLgNL3GDKCvOaODHEeF0M2mfdN9jSZbgAA"
+      "blurData": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAAAwAQCdASoMAA8AA8BmJZwAA3AA/vDKAcdtz9DkPKZQO3+gVzeIjjhAAAA=",
+      "slug": "polo-escolar",
+      "colour": "azul-marinho"
+    },
+    "polo-escolar--branco": {
+      "base": "/media/products/polo-escolar--branco",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoMAA8AA8BmJZwAAt0NWUGsVwAA/u0g25elYL2F58ZCsNL2/pnGSmA5h45Gu6Ca9JBd6UdAjZvukR8nxk9hVNDnNjnlCBre8DO9KtsAAAA=",
+      "slug": "polo-escolar",
+      "colour": "branco"
+    },
+    "polo-escolar--verde-escola": {
+      "base": "/media/products/polo-escolar--verde-escola",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABQAQCdASoMAA8AA8BmJZwABAAAAP7wymxYNaW+N/D10aWa6w7A/Ao9JNnSXlq5ilzKQIAA",
+      "slug": "polo-escolar",
+      "colour": "verde-escola"
+    },
+    "saia-de-uniforme--azul-marinho": {
+      "base": "/media/products/saia-de-uniforme--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAADQAQCdASoMAA8AA8BmJZwAAudiQGzOAAD+9dosfRrZcEEigBZoKoAA",
+      "slug": "saia-de-uniforme",
+      "colour": "azul-marinho"
+    },
+    "saia-de-uniforme--xadrez": {
+      "base": "/media/products/saia-de-uniforme--xadrez",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoMAA8AA8BmJZwAAu19MYNwAP712kysaF1+BLglSc9H1cBGZKoeDCAQP00KsIAA",
+      "slug": "saia-de-uniforme",
+      "colour": "xadrez"
+    },
+    "t-shirt-escolar--azul-marinho": {
+      "base": "/media/products/t-shirt-escolar--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAABQAQCdASoMAA8AA8BmJZwABAAAAP7w/N44jVas/CaxILJsGLtgcAAA",
+      "slug": "t-shirt-escolar",
+      "colour": "azul-marinho"
+    },
+    "t-shirt-escolar--cinza-claro": {
+      "base": "/media/products/t-shirt-escolar--cinza-claro",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoMAA8AA8BmJZwAAt0B0iXc6gAA/vNefZdDOMbs2yCuSJ4vI60Mc2pVvdbBU1lGHSqiLHLhZBvAGuiTipjlrglR++lIe5LpSAA=",
+      "slug": "t-shirt-escolar",
+      "colour": "cinza-claro"
     }
   },
   "hero": [

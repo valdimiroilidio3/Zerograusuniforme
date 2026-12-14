@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Contacto",
   description:
-    "Fale com a ZERO GRAUS UNIFORMES: pedidos por WhatsApp, encomendas de equipa e informação sobre produção em Maputo.",
+    "Fale com a ZERO GRAUS UNIFORMES: pedidos por WhatsApp, encomendas para escolas e informação sobre produção em Maputo.",
   alternates: { canonical: "/contacto" },
 };
 
@@ -26,7 +26,7 @@ export default function ContactPage() {
       </h1>
       <p className="mt-6 max-w-[52ch] text-sm leading-relaxed text-mist">
         Para pedidos individuais, o caminho mais rápido é montar o carrinho e enviar a mensagem
-        preparada. Para equipas, encomendas por medida ou prazos específicos, use o formulário.
+        preparada. Para escolas, listas de turma ou prazos específicos, use o formulário.
       </p>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
@@ -82,10 +82,10 @@ export default function ContactPage() {
           </div>
 
           <div className="rounded-sm border border-bone/12 bg-carbon p-6">
-            <h2 className="label">Encomendas de equipa</h2>
+            <h2 className="label">Encomendas para escolas</h2>
             <p className="mt-3 text-sm leading-relaxed text-smoke">
-              Indique quantidade, funções, cores e prazo desejado. A produção local permite ajustar
-              séries pequenas, mas prazos dependem da capacidade do momento.
+              Indique a lista de turma com tamanhos e cores, e o prazo desejado. A produção local
+              permite ajustar séries pequenas, mas prazos dependem da capacidade do momento.
             </p>
             <ButtonLink href="/catalogo" variant="secondary" size="sm" className="mt-4">
               Ver referências

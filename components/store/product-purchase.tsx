@@ -3,15 +3,19 @@
 import { useMemo, useState } from "react";
 import { clsx } from "clsx";
 import { useCart } from "./cart-provider";
+import { useProductColour } from "./product-colour";
 import { Button } from "@/components/ui/button";
 import { formatMZNDetailed } from "@/lib/money";
 import { CART_LIMITS } from "@/lib/constants";
+import { labelSize, sortSizes } from "@/lib/sort-sizes";
 
 export interface PurchaseVariant {
   id: string;
   size: string | null;
   color: string | null;
   colorHex: string | null;
+  /** Garment type for this colourway, when the colour changes what it is. */
+  type?: string | null;
   isAvailable: boolean;
   stockQuantity: number | null;
   priceOverride: number | null;
@@ -42,7 +46,8 @@ export function ProductPurchase({
   const { addItem } = useCart();
 
   const sizes = useMemo(
-    () => [...new Set(variants.map((v) => v.size).filter((s): s is string => Boolean(s)))],
+    () =>
+      sortSizes([...new Set(variants.map((v) => v.size).filter((s): s is string => Boolean(s)))]),
     [variants],
   );
   const colors = useMemo(
@@ -50,8 +55,16 @@ export function ProductPurchase({
     [variants],
   );
 
+  /*
+   * Colour is shared with the gallery — picking a swatch must change the
+   * photograph above it — so it lives in a context. Size is local: nothing
+   * above the picker depends on it.
+   */
+  const selection = useProductColour();
+  const color = selection?.colour ?? (colors.length === 1 ? colors[0] : null);
+  const setColor = (next: string | null) => selection?.setColour(next);
+
   const [size, setSize] = useState<string | null>(sizes.length === 1 ? sizes[0] : null);
-  const [color, setColor] = useState<string | null>(colors.length === 1 ? colors[0] : null);
   const [quantity, setQuantity] = useState(1);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -84,7 +97,9 @@ export function ProductPurchase({
   const handleAdd = () => {
     if (!selected || unavailable) return;
     addItem({ productId, variantId: hasChoices ? selected.id : null, quantity });
-    setFeedback(`${quantity} × ${selected.size ?? ""} ${selected.color ?? ""} adicionado ao carrinho`);
+    setFeedback(
+      `${quantity} × ${selected.size ? labelSize(selected.size) : ""} ${selected.color ?? ""} adicionado ao carrinho`,
+    );
   };
 
   return (
@@ -94,6 +109,9 @@ export function ProductPurchase({
           <legend className="label mb-2">
             Cor
             {color && <span className="ml-2 text-mist normal-case tracking-normal">{color}</span>}
+            {selected?.type && (
+              <span className="ml-2 text-smoke normal-case tracking-normal">· {selected.type}</span>
+            )}
           </legend>
           <div className="flex flex-wrap gap-2">
             {colors.map((option) => {
@@ -154,7 +172,7 @@ export function ProductPurchase({
                     disabled && "cursor-not-allowed border-bone/[0.06] text-smoke/30 line-through hover:border-bone/[0.06]",
                   )}
                 >
-                  {option}
+                  {labelSize(option)}
                 </button>
               );
             })}

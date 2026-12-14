@@ -59,6 +59,11 @@ CREATE TABLE IF NOT EXISTS product_variants (
   size           TEXT,
   color          TEXT,
   color_hex      TEXT,
+  -- What this colourway is, in the store's own words, and what garment type it
+  -- is. Stored per variant because colour is not cosmetic: the checked cloth is
+  -- a different article from the plain shirt, and its copy must say so.
+  color_note     TEXT,
+  type           TEXT,
   price_override INTEGER CHECK (price_override IS NULL OR price_override >= 0),
   stock_quantity INTEGER,
   is_available   INTEGER NOT NULL DEFAULT 1 CHECK (is_available IN (0,1)),
@@ -74,6 +79,11 @@ CREATE TABLE IF NOT EXISTS product_images (
   width      INTEGER,
   height     INTEGER,
   blur_data  TEXT,
+  -- Colourway this image shows, as a stable colour code (azul-marinho, branco…).
+  -- NULL means the image is not colour-specific. Present because a school list
+  -- is read by colour: picking "azul-marinho" must show navy, never the colour
+  -- that happened to be photographed first.
+  color      TEXT,
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 

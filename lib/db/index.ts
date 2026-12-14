@@ -32,8 +32,38 @@ export function getDb(): DatabaseSync {
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec("PRAGMA busy_timeout = 5000;");
   db.exec(readSchema());
+  migrate(db);
   handle = db;
   return db;
+}
+
+/**
+ * Additive migrations for databases created by an earlier build.
+ *
+ * schema.sql only runs CREATE TABLE IF NOT EXISTS, so a column added to an
+ * existing table never reaches a database that already has the table. These are
+ * explicit, idempotent ALTERs — no migration framework for a single SQLite file,
+ * but no silent drift either.
+ */
+function migrate(db: DatabaseSync): void {
+  const columns = (table: string): Set<string> =>
+    new Set(
+      (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).map(
+        (column) => column.name,
+      ),
+    );
+
+  if (!columns("product_images").has("color")) {
+    db.exec("ALTER TABLE product_images ADD COLUMN color TEXT");
+  }
+
+  const variantColumns = columns("product_variants");
+  if (!variantColumns.has("color_note")) {
+    db.exec("ALTER TABLE product_variants ADD COLUMN color_note TEXT");
+  }
+  if (!variantColumns.has("type")) {
+    db.exec("ALTER TABLE product_variants ADD COLUMN type TEXT");
+  }
 }
 
 export function closeDb(): void {

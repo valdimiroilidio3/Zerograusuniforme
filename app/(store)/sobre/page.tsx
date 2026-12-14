@@ -7,7 +7,7 @@ import { STORE } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Sobre",
   description:
-    "ZERO GRAUS UNIFORMES: uniformes técnicos desenhados e produzidos em Moçambique. Conheça o processo de design, produção e encomenda.",
+    "ZERO GRAUS UNIFORMES: uniformes escolares desenhados e produzidos em Moçambique. Conheça o processo de design, produção e encomenda.",
   alternates: { canonical: "/sobre" },
 };
 
@@ -20,7 +20,7 @@ const PRINCIPLES = [
   {
     index: "II",
     title: "Produção local",
-    body: "Desenho, corte e confecção em Maputo. Isso permite quantidades por equipa, ajustes de cor e prazos realistas — sem depender de importações demoradas.",
+    body: "Desenho, corte e confecção em Maputo. Isso permite encomendas por turma, ajustes de cor e prazos realistas — sem depender de importações demoradas.",
   },
   {
     index: "III",
@@ -63,18 +63,19 @@ export default function AboutPage() {
       <section className="shell pt-12">
         <p className="label">Marca</p>
         <h1 className="display mt-4 max-w-[18ch] text-[clamp(2.6rem,8vw,6.4rem)]">
-          Construído para quem trabalha
+          O uniforme de cada dia de aulas
         </h1>
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_0.85fr]">
           <p className="max-w-[54ch] text-balance text-base leading-relaxed text-mist">
             {STORE.name} {STORE.legalDescriptor} nasceu de uma constatação simples: em Moçambique,
-            quem trabalha em turnos, balcões, cozinhas e obras raramente encontra uniforme pensado
-            para o seu dia. A escolha fica entre roupa genérica e importações que chegam tarde e não
-            se ajustam.
+            comprar o uniforme escolar é uma corrida anual contra o início das aulas e as listas das
+            escolas. A escolha fica entre roupa genérica, que perde a cor e o corte em poucas
+            lavagens, e importações que chegam tarde e nunca têm a cor certa.
           </p>
           <p className="max-w-[54ch] text-base leading-relaxed text-smoke">
             Desenhamos e produzimos localmente, em pequenas séries, com atenção ao detalhe que faz
-            diferença ao fim de cem lavagens. {SITE.tagline}
+            diferença ao fim de cem lavagens — e com cada cor da lista descrita como deve ser.
+            {" "}{SITE.tagline}
           </p>
         </div>
       </section>

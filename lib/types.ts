@@ -20,6 +20,8 @@ export interface ProductImage {
   width: number | null;
   height: number | null;
   blurData: string | null;
+  /** Colour code this image depicts; null when the image is not colour-specific. */
+  color: string | null;
   sortOrder: number;
 }
 
@@ -29,6 +31,10 @@ export interface Variant {
   size: string | null;
   color: string | null;
   colorHex: string | null;
+  /** What this colour is, in the store's words. Null when unset. */
+  colorNote: string | null;
+  /** Garment type for this colourway; may differ from the product's type. */
+  type: string | null;
   priceOverride: number | null;
   stockQuantity: number | null;
   isAvailable: boolean;
