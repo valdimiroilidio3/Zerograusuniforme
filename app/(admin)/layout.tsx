@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
-import "@fontsource/anton/latin-400.css";
+import "@fontsource-variable/oswald/wght.css";
 import "@fontsource-variable/archivo/wght.css";
 import "../globals.css";
 import { siteUrl } from "@/lib/site";

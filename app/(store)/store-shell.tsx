@@ -33,7 +33,7 @@ export default async function StoreShell({ children }: { children: React.ReactNo
 
   return (
     <>
-      <SiteHeader demoMode={demoMode} />
+      <SiteHeader demoMode={demoMode} categories={categories} />
       <main id="conteudo">{children}</main>
       <SiteFooter whatsapp={whatsapp} storeEmail={storeEmail} categories={categories} />
       <CartDrawer />

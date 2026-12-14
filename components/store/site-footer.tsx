@@ -21,7 +21,7 @@ export function SiteFooter({
           <div>
             <Wordmark className="text-2xl" />
             <p className="mt-5 max-w-[34ch] text-sm leading-relaxed text-smoke">
-              Uniformes técnicos desenhados e produzidos em Moçambique. Pedidos preparados pelo site e
+              Uniformes escolares desenhados e produzidos em Moçambique. Pedidos preparados pelo site e
               confirmados em conversa directa com a loja.
             </p>
             <div className="mt-6 flex flex-col gap-2">
@@ -30,7 +30,7 @@ export function SiteFooter({
                   href={`https://wa.me/${whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="technical text-xs uppercase tracking-[0.12em] text-ice underline-offset-4 hover:underline"
+                  className="technical inline-flex min-h-[32px] items-center text-xs uppercase tracking-[0.12em] text-ice underline-offset-4 hover:underline"
                 >
                   WhatsApp · {formatPhoneDisplay(whatsapp)}
                 </a>
@@ -42,7 +42,7 @@ export function SiteFooter({
               {storeEmail && (
                 <a
                   href={`mailto:${storeEmail}`}
-                  className="technical text-xs uppercase tracking-[0.12em] text-smoke underline-offset-4 hover:text-bone hover:underline"
+                  className="technical inline-flex min-h-[32px] items-center text-xs uppercase tracking-[0.12em] text-smoke underline-offset-4 hover:text-bone hover:underline"
                 >
                   {storeEmail}
                 </a>
@@ -59,28 +59,28 @@ export function SiteFooter({
               <Link
                 key={category.slug}
                 href={`/catalogo?categoria=${category.slug}`}
-                className="text-sm text-mist transition-colors hover:text-bone"
+                className="inline-flex min-h-[32px] items-center text-sm text-mist transition-colors hover:text-bone"
               >
                 {category.name}
               </Link>
             ))}
-            <Link href="/catalogo" className="text-sm text-ice transition-colors hover:text-bone">
+            <Link href="/catalogo" className="inline-flex min-h-[32px] items-center text-sm text-ice transition-colors hover:text-bone">
               Ver tudo
             </Link>
           </nav>
 
           <nav aria-label="Marca" className="flex flex-col gap-3">
             <h2 className="label mb-1">Marca</h2>
-            <Link href="/sobre" className="text-sm text-mist transition-colors hover:text-bone">
+            <Link href="/sobre" className="inline-flex min-h-[32px] items-center text-sm text-mist transition-colors hover:text-bone">
               Sobre a ZERO GRAUS
             </Link>
-            <Link href="/sobre#processo" className="text-sm text-mist transition-colors hover:text-bone">
+            <Link href="/sobre#processo" className="inline-flex min-h-[32px] items-center text-sm text-mist transition-colors hover:text-bone">
               Como encomendar
             </Link>
-            <Link href="/contacto" className="text-sm text-mist transition-colors hover:text-bone">
+            <Link href="/contacto" className="inline-flex min-h-[32px] items-center text-sm text-mist transition-colors hover:text-bone">
               Contacto
             </Link>
-            <Link href="/carrinho" className="text-sm text-mist transition-colors hover:text-bone">
+            <Link href="/carrinho" className="inline-flex min-h-[32px] items-center text-sm text-mist transition-colors hover:text-bone">
               Carrinho
             </Link>
           </nav>

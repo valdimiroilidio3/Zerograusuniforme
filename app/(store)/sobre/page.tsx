@@ -15,7 +15,7 @@ const PRINCIPLES = [
   {
     index: "I",
     title: "Função antes de ornamento",
-    body: "Cada peça existe para um contexto de trabalho: bolsos onde a mão chega, reforços onde o tecido rompe, cortes que não prendem o movimento.",
+    body: "Cada peça existe para o dia de aulas: cintura que se ajusta ao crescimento, reforços onde o tecido rompe, cortes que não prendem o movimento.",
   },
   {
     index: "II",

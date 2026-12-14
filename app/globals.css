@@ -2,10 +2,9 @@
 
 /* ==========================================================================
    ZERO GRAUS® — DESIGN SYSTEM TOKENS
-   Identity derived from the brand's industrial/disciplinary uniform language:
-   near-black surfaces, bone-white paper, ice-blue "zero" signal. Type is
-   extreme-contrast editorial: Anton display vs. Archivo body vs. Geist Mono
-   for technical metadata (SKUs, dimensions, prices).
+   Editorial retail language: a near-black stage for the photography, a paper
+   surface for the catalogue grid, one signal green. Type is condensed display
+   (Oswald) against Archivo body and Geist Mono for metadata.
    ========================================================================== */
 
 @theme {
@@ -24,9 +23,19 @@
   --color-ember: #ff6b45;
   --color-warn: #f2c14e;
   --color-ok: #9fe870;
+  /*
+   * Signal green — the one saturated colour on the site.
+   *
+   * Only ever a FILL (buttons, tags, highlight bars) with ink on top. It is
+   * 12.4:1 against ink, so text sits on it comfortably; as type on a dark
+   * surface it would be unreadable, so it is not used that way.
+   */
+  --color-signal: #c3f53c;
+  --color-signal-ink: #0a0c05;
 
   /* Type */
-  --font-display: "Anton", "Arial Narrow", "Helvetica Neue", sans-serif;
+  /* Oswald: condensed, uppercase, the poster face of the reference layout. */
+  --font-display: "Oswald Variable", "Oswald", "Arial Narrow", "Helvetica Neue", sans-serif;
   --font-sans: "Archivo Variable", "Archivo", system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), "SFMono-Regular", ui-monospace, monospace;
 
@@ -56,6 +65,17 @@
   /* Layout */
   --spacing-gutter: clamp(1rem, 4vw, 4.5rem);
   --width-content: 1380px;
+
+  /*
+   * Paper surface.
+   *
+   * The catalogue grid sits on paper, not on black: a uniform's colour only
+   * reads against a neutral light ground, and a white shirt on near-black is
+   * a silhouette rather than a product. These mirror the light-surface block
+   * in tests/a11y-contrast.test.ts.
+   */
+  --color-paper-soft: #f1eee8;
+  --color-graphite-ink: #12120f;
 }
 
 /* ------------------------------- Base ---------------------------------- */
@@ -162,12 +182,50 @@
     padding-inline: var(--spacing-gutter);
   }
 
+  /*
+   * Oswald is a condensed grotesque with tabular-ish caps: the capital I and l
+   * are a bare stem, so at poster size an uppercase "UNIFORME" reads as
+   * "UNlFORME" unless the tracking is opened slightly. Contextual alternates
+   * and a touch of letter-spacing restore the word shape. Line-height 0.92
+   * keeps the stacked lines tight without clipping Portuguese accents
+   * (Á, Ç), which a sub-0.9 leading does at this size.
+   */
   .display {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: var(--tracking-tightest);
-    line-height: 0.86;
+    font-weight: 600;
+    font-feature-settings: "calt" 1, "kern" 1;
+    letter-spacing: 0.005em;
+    line-height: 0.92;
     text-transform: uppercase;
+    font-synthesis-weight: none;
+  }
+
+  /*
+   * Paper sections.
+   *
+   * Scoped rather than global so the admin panel and the dark storefront
+   * keep their contrast contract. Inside `.on-paper` the text tokens flip:
+   * bone would be invisible, ink is. The focus ring flips with them.
+   */
+  .on-paper {
+    background-color: var(--color-paper);
+    color: var(--color-graphite-ink);
+  }
+
+  .on-paper .label {
+    color: #5c5a54;
+  }
+
+  .on-paper :focus-visible {
+    outline-color: var(--color-graphite-ink);
+    box-shadow:
+      0 0 0 2px rgba(246, 244, 239, 0.95),
+      0 0 0 6px rgba(18, 18, 15, 0.22);
+  }
+
+  /* Thin rules on paper read as hairlines, not as borders. */
+  .on-paper .rule {
+    background: color-mix(in oklab, #12120f 18%, transparent);
   }
 
   .label {
