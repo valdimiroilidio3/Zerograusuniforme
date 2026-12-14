@@ -7,7 +7,7 @@ Os originais de onde `npm run images` deriva tudo o que a loja serve.
 - **Um ficheiro por cor**, nomeado `<artigo>--<cor>.webp`; o herói é `hero-01.webp`.
   O nome não é um detalhe: é o que impede uma fotografia de representar outra cor.
   `polo-escolar--branco` só pode ser usado na polo branca.
-- **WebP q92**, não PNG. Os PNG originais somavam 18 MB; em WebP ficam em ~2 MB
+- **WebP otimizado**, não PNG. Os masters em WebP ficam em ~3,2 MB
   sem diferença visível, e `tests/images.test.ts` falha acima de 4 MB.
 - **Não editar `public/media/` à mão** — é saída gerada. Alterar um master e
   correr `npm run images` antes de `npm run db:seed`, porque o seed lê o
@@ -23,31 +23,13 @@ parecer uma loja e não uma coleção de imagens.
 
 ## Cobertura
 
-15 de 40 combinações artigo+cor têm fotografia. As restantes mostram a prancha
-técnica da cor certa — nunca a fotografia de outra cor.
+33 de 40 combinações artigo+cor têm fotografia gerada. As restantes mostram a
+prancha técnica da cor certa — nunca a fotografia de outra cor. Os nomes dos
+ficheiros nesta pasta são a lista atual de masters; os três `hero-0*.webp` são
+para a página inicial, não contam como fotografias de artigo.
 
-| master | artigo | cor |
-| --- | --- | --- |
-| `hero-01` | herói | — |
-| `camisa-manga-curta--branco` | Camisa de Uniforme Manga Curta | branco |
-| `camisa-manga-comprida--azul-marinho` | Camisa de Uniforme Manga Comprida | azul-marinho |
-| `polo-escolar--branco` | Polo de Uniforme | branco |
-| `polo-escolar--azul-marinho` | Polo de Uniforme | azul-marinho |
-| `polo-escolar--verde-escola` | Polo de Uniforme | verde-escola |
-| `t-shirt-escolar--azul-marinho` | T-shirt de Uniforme | azul-marinho |
-| `t-shirt-escolar--cinza-claro` | T-shirt de Uniforme | cinza-claro |
-| `calca-de-uniforme--azul-marinho` | Calça de Uniforme | azul-marinho |
-| `calca-de-uniforme--preto` | Calça de Uniforme | preto |
-| `calca-de-uniforme--caqui` | Calça de Uniforme | caqui |
-| `calca-de-fato--cinza-escuro` | Calça de Fato de Uniforme | cinza-escuro |
-| `saia-de-uniforme--azul-marinho` | Saia de Uniforme Pregueada | azul-marinho |
-| `saia-de-uniforme--xadrez` | Saia de Uniforme Pregueada | xadrez |
-| `casaco-de-uniforme--azul-marinho` | Casaco de Uniforme | azul-marinho |
-| `colete-de-uniforme--azul-marinho` | Colete de Uniforme | azul-marinho |
-
-**Sem fotografia** — mostram a prancha técnica da cor como imagem principal:
-camiseira xadrez, polo manga comprida, blusão de fato, fatos completos, laço,
-meias, cinto e boné, e as cores claras/vermelhas de vários artigos.
+**Sem fotografia:** laço xadrez; meias branco e azul-marinho; cinto preto e
+caqui; boné azul-marinho e verde-escola.
 
 Para acrescentar: criar o master com o nome `<artigo>--<cor>.webp`, correr
 `npm run images` e depois `npm run db:seed -- --force`. Não há lista de slugs

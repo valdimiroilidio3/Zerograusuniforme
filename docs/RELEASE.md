@@ -24,7 +24,7 @@ site never fabricates a number.
 Images are a build step, not a runtime concern.
 
 ```
-assets/photography/<produto>--<cor>.webp   masters — committed, ~2.3 MB, q92
+assets/photography/<produto>--<cor>.webp   masters — committed, ~3.2 MB, optimised WebP
         │  npm run images
         ▼
 public/media/products/<produto>--<cor>-{420,840}.{avif,webp}  + LQIP in the manifest
@@ -67,8 +67,8 @@ showing one colour for every swatch. `npm run e2e` now asserts both halves
 (the page opens on its own colourway photo, and images are tagged with the
 display name) so that regression fails the build instead of the shopfront.
 
-Coverage at the time of writing: **23 of 40 colourways have a real photograph**.
-The remaining 17 fall back to their technical plate, which is per-colour and
+Coverage at the time of writing: **33 of 40 colourways have a generated photograph**.
+The remaining 7 fall back to their technical plate, which is per-colour and
 correct — no photograph ever stands in for a colour it does not show.
 
 Replacing a product's photography with the store's own: upload it in `/admin`.
@@ -130,7 +130,7 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | `npm run e2e` | **57 assertions passed** against `next start` |
 | Go-live behaviour | Verified both states on a production build: with demo articles published the banner, the image disclaimer and `noindex` are present; after archiving them the banner disappears and a real article is `index, follow` and in the sitemap |
 | Social card | Rendered the OG PNG and inspected it: 1200×630, brand sans, correct copy |
-| Seed / idempotency | 18 products, 6 categories, 63 images (23 colourway photographs + 40 technical plates) generated locally |
+| Seed / idempotency | 18 products, 6 categories, 73 images (33 colourway photographs + 40 technical plates) generated locally |
 | Security headers | CSP, HSTS, nosniff, frame-deny present on responses |
 | Upload traversal | blocked (404) |
 | Unauthenticated admin read/write | 401 |
@@ -144,7 +144,7 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | --- | --- | --- |
 | Automated **visual** regression (screenshot diff) in CI | The Playwright CDN is outside the network allowlist and there is no root to install `libnss3` | Design was verified by screenshotting the production build with a Chromium obtained from npm (`@sparticuz/chromium`, system libs extracted from its own `al2023.tar.br`) driven by `puppeteer-core`, then inspecting at 1440 / 834 / 390 px. That harness is not committed — it was a one-off review, not a test |
 | **3D hero** | Removed by request | The WebGL scene, its chunk gating and the SVG specimen are gone. `three`, `@react-three/*` and `@types/three` were uninstalled; the hero is now a three-still rotation of preloaded AVIFs |
-| Colourway photography, 17 of 40 | Only ten images can be generated per session on this harness | Each missing colourway keeps its own technical plate, which is colour-correct by construction. A photo is never substituted across colours |
+| Colourway photography, 7 of 40 | Only ten images can be generated per session on this harness | Each missing colourway keeps its own technical plate, which is colour-correct by construction. A photo is never substituted across colours |
 | Lighthouse / CWV field numbers | Needs a browser | Bundle sizes measured; no blocking third-party requests; imagery pre-optimised |
 | RLS policies | SQLite has no row-level security; access control is enforced in the server layer | Every admin route resolves the session server-first; documented in SECURITY.md |
 | Real-device WhatsApp hand-off | Needs a phone | Message construction and `wa.me` encoding are unit-tested (single encoding, decoded byte-for-byte) |
