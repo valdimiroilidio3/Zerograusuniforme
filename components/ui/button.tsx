@@ -2,7 +2,7 @@ import Link from "next/link";
 import { clsx } from "clsx";
 import type { ComponentProps, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "signal";
 type Size = "sm" | "md" | "lg";
 
 const base =
@@ -16,6 +16,13 @@ const variants: Record<Variant, string> = {
   ghost: "text-bone/80 hover:text-bone hover:bg-bone/[0.06] border border-transparent",
   danger:
     "border border-ember/45 text-ember hover:bg-ember/10 hover:border-ember/70",
+  /*
+   * Signal green: the one saturated action colour. Ink text on it, never the
+   * reverse — green type on a dark ground would fail contrast, so it is only
+   * ever a fill.
+   */
+  signal:
+    "bg-signal text-signal-ink hover:bg-signal/90 border border-transparent",
 };
 
 const sizes: Record<Size, string> = {

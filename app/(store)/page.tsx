@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HeroPhoto } from "@/components/store/three/hero-photo";
+import { Hero } from "@/components/store/hero";
+import { NextIntake } from "@/components/store/next-intake";
+import { Lookbook } from "@/components/store/lookbook";
+import { NotifyBand } from "@/components/store/notify-band";
 import { ProductCard } from "@/components/store/product-card";
 import { ButtonLink } from "@/components/ui/button";
-import { ArrowRight, Crosshair, WhatsAppIcon } from "@/components/ui/marks";
+import { ArrowRight } from "@/components/ui/marks";
 import { listCategories, queryCatalog } from "@/lib/repo/catalog";
 import { getSettings } from "@/lib/repo/settings";
 import { SITE } from "@/lib/site";
-import { STORE } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,15 @@ export const metadata: Metadata = {
   description: SITE.description,
   alternates: { canonical: "/" },
 };
+
+/**
+ * Next intake date.
+ *
+ * A countdown needs a real target or it is theatre. This is the date the shop
+ * closes orders for the coming school term, kept as one constant so it can be
+ * moved without touching the component.
+ */
+const NEXT_INTAKE = "2027-01-15";
 
 const PROCESS = [
   {
@@ -43,9 +54,9 @@ const PROCESS = [
 /**
  * Preload the hero's smallest AVIF.
  *
- * Without this the browser only discovers the image when it parses the <picture>
- * inside the client component, which costs a round trip on the largest element
- * on the page. React renders this into <head>.
+ * The hero is the largest element on the page and its picture lives inside a
+ * server component, but the browser still only discovers it after parsing the
+ * markup. A preload in <head> removes that round trip.
  */
 function HeroPreload() {
   return (
@@ -63,249 +74,194 @@ function HeroPreload() {
 export default async function HomePage() {
   let categories: ReturnType<typeof listCategories> = [];
   let featured: Awaited<ReturnType<typeof queryCatalog>>["items"] = [];
+  let totalProducts = 0;
   let whatsapp: string | null = null;
   let demoMode = false;
 
   try {
     categories = listCategories();
-    featured = queryCatalog(
+    const page = queryCatalog(
       { q: "", category: null, sort: "newest", page: 1, sizes: [], inStockOnly: false },
       8,
-    ).items;
+    );
+    featured = page.items;
+    totalProducts = page.total;
     whatsapp = getSettings().whatsappEffective;
     demoMode = featured.some((item) => item.isDemo);
   } catch {
     /* rendered with empty states below */
   }
 
+  /*
+   * Lookbook images come from the catalogue itself, not from a separate set.
+   * A lookbook that shows garments you cannot buy is decoration; these are
+   * photographs the shopper can click through to.
+   */
+  const lookbook = featured
+    .filter((item) => item.photo)
+    .slice(0, 2)
+    .map((item) => ({
+      src: `${item.photo!.base}-840.webp`,
+      alt: `${item.name} — uniforme escolar`,
+    }));
+
   return (
     <>
       <HeroPreload />
-      {/* ------------------------------- HERO ------------------------------- */}
-      <section className="relative -mt-[calc(var(--header-h)+26px)] overflow-hidden">
-        {/*
-          Art direction: the photograph IS the composition. Its subject sits in
-          the right third and the left falls to near-black, which is exactly
-          where the headline goes. There is no second hero beneath this one —
-          a WebGL layer used to sit here, but an art-directed photograph is
-          sharper, weighs a fraction as much, and renders on every device, so
-          the specimen was removed rather than kept as a parallel path nobody
-          would choose.
-        */}
-        <HeroPhoto />
 
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgba(6,6,7,0.96),transparent_58%)]" />
+      <Hero whatsapp={whatsapp} productCount={totalProducts} />
 
-        <div className="shell relative flex min-h-[max(88svh,640px)] flex-col justify-between pb-10 pt-[calc(var(--header-h)+80px)]">
-          <div className="pointer-events-none flex items-center justify-between">
-            <span className="technical flex items-center gap-2 text-[0.5625rem] uppercase tracking-[0.2em] text-smoke">
-              <Crosshair className="text-ice/60" />
-              {STORE.city} · MMXXVI
-            </span>
-            <span className="technical hidden text-[0.5625rem] uppercase tracking-[0.2em] text-smoke sm:block">
-              uniformes escolares
-            </span>
-          </div>
-
-          {/*
-            The specimen sits at the horizontal centre of the stage. Headline type
-            is offset into the lower-left on large screens so the object keeps a
-            clear field, and re-centres on mobile where the 3D layer is absent.
-          */}
-          <div className="relative mt-16 lg:mt-0 lg:max-w-[36rem] xl:max-w-[40rem]">
-            <div>
-              <h1 className="display text-[clamp(3.4rem,12.2vw,7.4rem)] text-bone">
-                <span className="block">Zero</span>
-                <span className="block text-outline">Graus</span>
-              </h1>
-
-              <p className="mt-7 max-w-[42ch] text-balance text-[0.9375rem] leading-relaxed text-mist sm:text-base">
-                Uniformes escolares desenhados, cortados e produzidos em Moçambique. Camisas, polos,
-                calças e saias em tamanhos por idade e por altura — para o ano inteiro de aulas.
-              </p>
-
-              <div className="pointer-events-auto mt-9 flex flex-wrap items-center gap-3">
-                <ButtonLink href="/catalogo" size="lg" className="group">
-                  Explorar catálogo
-                  <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-                </ButtonLink>
-                {whatsapp ? (
-                  <ButtonLink
-                    href={`https://wa.me/${whatsapp}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="secondary"
-                    size="lg"
-                  >
-                    <WhatsAppIcon />
-                    Falar com a loja
-                  </ButtonLink>
-                ) : (
-                  <ButtonLink href="/contacto" variant="secondary" size="lg">
-                    Falar com a loja
-                  </ButtonLink>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <dl className="shell relative hidden grid-cols-4 gap-6 border-t border-bone/12 pb-2 pt-5 lg:grid">
-          {[
-            ["Produção", STORE.city],
-            ["Moeda", "MZN"],
-            ["Pedidos", "WhatsApp"],
-            [
-              "Colecções",
-              categories.length > 0 ? String(categories.length).padStart(2, "0") : "—",
-            ],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt className="label !text-[0.5625rem]">{label}</dt>
-              <dd className="technical mt-1 text-[0.8125rem] text-bone">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {/* scroll cue */}
-        <div aria-hidden className="shell pointer-events-none relative pb-6">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-10 bg-bone/25" />
-            <span className="technical text-[0.5625rem] uppercase tracking-[0.2em] text-smoke">
-              scroll
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* ----------------------------- MARQUEE ------------------------------ */}
-      <div className="overflow-hidden border-y border-bone/10 bg-carbon py-3">
-        <div className="marquee-track flex w-max items-center gap-10">
-          {[0, 1].map((group) => (
-            <div key={group} className="flex items-center gap-10" aria-hidden={group === 1}>
-              {[
-                "Desenhado em Moçambique",
-                "Tamanho por idade ou altura",
-                "Produção local",
-                "Reposição planeada",
-                "Atendimento directo",
-                "Preços em MZN",
-              ].map((item) => (
-                <span
-                  key={item}
-                  className="technical flex items-center gap-10 whitespace-nowrap text-[0.625rem] uppercase tracking-[0.2em] text-smoke"
-                >
-                  {item}
-                  <Crosshair className="h-2 w-2 text-ice/40" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
+      <div className="bg-ink pb-8">
+        <NextIntake target={NEXT_INTAKE} label="Próxima entrada · listas de turma" />
       </div>
 
-      {/* ---------------------------- CATEGORIES ---------------------------- */}
-      <section aria-labelledby="coleccoes-title" className="shell py-24">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="label">01 — Colecções</p>
-            <h2 id="coleccoes-title" className="display mt-3 text-[clamp(2.2rem,5.4vw,4.2rem)]">
-              Estrutura do uniforme
-            </h2>
-          </div>
-          <Link
-            href="/catalogo"
-            className="technical group inline-flex items-center gap-2 text-[0.6875rem] uppercase tracking-[0.16em] text-mist transition-colors hover:text-bone"
-          >
-            Ver catálogo completo
-            <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </div>
-
-        <div className="mt-12 grid gap-px overflow-hidden rounded-sm bg-bone/10 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.length === 0 && (
-            <p className="bg-carbon px-6 py-10 text-sm text-smoke sm:col-span-2 lg:col-span-3">
-              Catálogo em preparação. Consulte a loja para disponibilidade.
-            </p>
-          )}
-          {categories.map((category, index) => (
+      {/* ---------------------------- COLEÇÇÕES ---------------------------- */}
+      <section id="coleccoes" aria-labelledby="coleccoes-title" className="on-paper">
+        <div className="shell py-20 sm:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="label">01 — Peças</p>
+              <h2
+                id="coleccoes-title"
+                className="display mt-3 text-[clamp(2.2rem,5.6vw,4.4rem)] text-graphite-ink"
+              >
+                Estrutura do uniforme
+              </h2>
+            </div>
             <Link
-              key={category.id}
-              href={`/catalogo?categoria=${category.slug}`}
-              className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden bg-carbon p-6 transition-colors hover:bg-graphite"
+              href="/catalogo"
+              className="technical group inline-flex min-h-[32px] items-center gap-2 border-b border-graphite-ink/30 pb-1 text-[0.6875rem] uppercase tracking-[0.16em] text-graphite-ink transition-colors hover:border-graphite-ink"
             >
-              {category.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={category.imageUrl}
-                  alt=""
-                  aria-hidden
-                  className="absolute inset-0 h-full w-full object-cover opacity-45 transition-[opacity,transform] duration-700 group-hover:scale-[1.04] group-hover:opacity-65"
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-              <div className="relative flex items-start justify-between">
-                <span className="technical text-[0.5625rem] uppercase tracking-[0.2em] text-ice/70">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <Crosshair className="text-bone/30 transition-colors group-hover:text-ice/70" />
-              </div>
-
-              <div className="relative">
-                <h3 className="text-[1.35rem] leading-tight tracking-[-0.02em] text-bone">
-                  {category.name}
-                </h3>
-                <p className="mt-2 line-clamp-2 max-w-[32ch] text-[0.8125rem] leading-relaxed text-mist/85">
-                  {category.description}
-                </p>
-                <p className="technical mt-4 text-[0.5625rem] uppercase tracking-[0.16em] text-smoke">
-                  {category.productCount ?? 0}{" "}
-                  {(category.productCount ?? 0) === 1 ? "artigo" : "artigos"}
-                </p>
-              </div>
+              Ver tudo
+              <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ----------------------------- FEATURED ----------------------------- */}
-      <section aria-labelledby="seleccao-title" className="shell py-24">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="label">02 — Selecção</p>
-            <h2 id="seleccao-title" className="display mt-3 text-[clamp(2.2rem,5.4vw,4.2rem)]">
-              Peças em destaque
-            </h2>
           </div>
-          <p className="max-w-[36ch] text-sm leading-relaxed text-smoke">
-            Imagens de demonstração — a fotografia oficial de cada artigo será publicada pela loja.
-          </p>
-        </div>
 
-        {featured.length === 0 ? (
-          <div className="mt-12 rounded-sm border border-bone/12 bg-carbon px-6 py-16 text-center">
-            <p className="text-lg text-bone">Catálogo temporariamente vazio.</p>
-            <p className="mt-2 text-sm text-smoke">
-              Estamos a preparar a colecção. Contacte a loja para encomendas urgentes.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-            {featured.map((product, index) => (
-              <ProductCard key={product.id} product={product} priority={index < 2} />
+          {/* Six tiles, each a category. The first two are wider so the block
+              does not read as a uniform grid of equals — the two categories
+              that carry most of a uniform list come first. */}
+          <div className="mt-12 grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.length === 0 && (
+              <p className="text-sm text-paper-muted sm:col-span-2 lg:col-span-3">
+                Catálogo em preparação. Consulte a loja para disponibilidade.
+              </p>
+            )}
+            {categories.map((category, index) => (
+              <Link
+                key={category.id}
+                href={`/catalogo?categoria=${category.slug}`}
+                className="group relative flex flex-col"
+              >
+                {/*
+                  The category plates are technical sheets: they carry their own
+                  type and a dark ground. Cropping them into a landscape tile
+                  cuts the wordmark in half and leaves a dark rectangle floating
+                  on paper — so they are shown whole (`object-contain`) on their
+                  own ground, and a category without a plate falls back to the
+                  same ground rather than to a light box.
+                */}
+                <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-carbon">
+                  {category.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={category.imageUrl}
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <span className="label text-bone/45">{category.name}</span>
+                  )}
+                  <span className="technical absolute left-3 top-3 bg-paper/90 px-2 py-1 text-[0.5625rem] tracking-[0.18em] text-graphite-ink">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-[1.0625rem] leading-tight tracking-[-0.01em] text-graphite-ink">
+                      {category.name}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 max-w-[36ch] text-[0.8125rem] leading-relaxed text-paper-muted">
+                      {category.description}
+                    </p>
+                  </div>
+                  <span className="technical shrink-0 text-[0.5625rem] uppercase tracking-[0.14em] text-paper-muted">
+                    {category.productCount ?? 0}
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
-        )}
+        </div>
       </section>
 
-      {/* ------------------------------ PROCESS ----------------------------- */}
-      <section id="processo" aria-labelledby="processo-title" className="border-y border-bone/10 bg-carbon">
+      {/* ----------------------------- DESTAQUES ---------------------------- */}
+      <section id="destaques" aria-labelledby="seleccao-title" className="on-paper pb-20 sm:pb-24">
+        <div className="shell">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-t border-graphite-ink/15 pt-10">
+            <div>
+              <p className="label">02 — Destaques</p>
+              <h2
+                id="seleccao-title"
+                className="display mt-3 text-[clamp(2.2rem,5.6vw,4.4rem)] text-graphite-ink"
+              >
+                Peças em destaque
+              </h2>
+            </div>
+            <Link
+              href="/catalogo"
+              className="technical group inline-flex min-h-[32px] items-center gap-2 border-b border-graphite-ink/30 pb-1 text-[0.6875rem] uppercase tracking-[0.16em] text-graphite-ink transition-colors hover:border-graphite-ink"
+            >
+              Ver tudo
+              <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          {featured.length === 0 ? (
+            <div className="mt-12 border border-graphite-ink/15 px-6 py-16 text-center">
+              <p className="text-lg text-graphite-ink">Catálogo temporariamente vazio.</p>
+              <p className="mt-2 text-sm text-paper-muted">
+                Estamos a preparar a colecção. Contacte a loja para encomendas urgentes.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+              {featured.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 2} />
+              ))}
+            </div>
+          )}
+
+          {demoMode && (
+            <p className="technical mt-10 text-[0.5625rem] uppercase leading-relaxed tracking-[0.14em] text-paper-muted">
+              Imagens de demonstração · a fotografia oficial de cada artigo é publicada pela loja
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* ----------------------------- LOOKBOOK ---------------------------- */}
+      <div id="lookbook">
+        <Lookbook images={lookbook} />
+      </div>
+
+      {/* ------------------------------ PROCESSO ---------------------------- */}
+      <section
+        id="processo"
+        aria-labelledby="processo-title"
+        className="border-b border-bone/10 bg-carbon"
+      >
         <div className="shell py-24">
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
               <p className="label">03 — Processo</p>
-              <h2 id="processo-title" className="display mt-3 text-[clamp(2.2rem,5.4vw,4.2rem)]">
+              <h2
+                id="processo-title"
+                className="display mt-3 text-[clamp(2.2rem,5.4vw,4.2rem)] text-bone"
+              >
                 Do catálogo ao pedido
               </h2>
               <p className="mt-6 max-w-[40ch] text-sm leading-relaxed text-mist">
@@ -320,10 +276,10 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <ol className="grid gap-px overflow-hidden rounded-sm bg-bone/10 sm:grid-cols-2">
+            <ol className="grid gap-px overflow-hidden bg-bone/10 sm:grid-cols-2">
               {PROCESS.map((item) => (
                 <li key={item.step} className="bg-carbon p-6">
-                  <span className="technical text-[0.5625rem] uppercase tracking-[0.2em] text-ice/70">
+                  <span className="technical text-[0.5625rem] uppercase tracking-[0.2em] text-signal">
                     {item.step}
                   </span>
                   <h3 className="mt-3 text-base tracking-[-0.015em] text-bone">{item.title}</h3>
@@ -335,24 +291,26 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ------------------------------- CLOSER ----------------------------- */}
-      <section className="shell py-28">
-        <div className="relative overflow-hidden rounded-sm border border-bone/12 bg-[radial-gradient(ellipse_at_20%_0%,rgba(169,216,255,0.10),transparent_55%)] px-6 py-16 sm:px-12">
-          <div className="pointer-events-none absolute -right-16 -top-16 hidden text-bone/[0.04] sm:block">
-            <span className="display text-[16rem] leading-none">0°</span>
-          </div>
+      <NotifyBand whatsapp={whatsapp} />
 
-          <div className="relative max-w-[46ch]">
+      {/* ------------------------------ ENCOMENDA --------------------------- */}
+      <section id="encomenda" className="shell py-20 sm:py-24">
+        <div className="grid gap-10 border-t border-bone/10 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <div>
             <p className="label">04 — Encomendas</p>
-            <h2 className="display mt-3 text-[clamp(2rem,4.6vw,3.6rem)]">
-              O uniforme da escola, em cada cor da lista
+            <h2 className="display mt-3 text-[clamp(2rem,4.8vw,3.8rem)] text-bone">
+              O uniforme da escola,
+              <br />
+              em cada cor da lista
             </h2>
-            <p className="mt-5 text-sm leading-relaxed text-mist">
-              Encomendas para a família ou para a escola inteira. Cada cor tem a sua descrição e a sua
-              ficha técnica, e o tamanho pode ser escolhido por idade ou por altura. Listas de turma e
-              prazos de produção combinam-se directamente com a loja.
+          </div>
+          <div>
+            <p className="max-w-[46ch] text-sm leading-relaxed text-mist">
+              Encomendas para a família ou para a escola inteira. Cada cor tem a sua descrição e a
+              sua ficha técnica, e o tamanho pode ser escolhido por idade ou por altura. Listas de
+              turma e prazos de produção combinam-se directamente com a loja.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3">
               <ButtonLink href="/catalogo" size="lg">
                 Ver catálogo
                 <ArrowRight />
@@ -365,7 +323,7 @@ export default async function HomePage() {
         </div>
 
         {demoMode && (
-          <p className="technical mt-6 text-[0.5625rem] uppercase leading-relaxed tracking-[0.14em] text-smoke">
+          <p className="technical mt-10 text-[0.5625rem] uppercase leading-relaxed tracking-[0.14em] text-smoke">
             Modo demonstração activo · artigos, preços e imagens são ilustrativos e não representam o
             catálogo comercial final
           </p>

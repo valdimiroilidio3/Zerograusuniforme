@@ -164,7 +164,12 @@ export default async function CatalogPage({
         <>
           {/* Labelled results region: a screen reader hears where the grid
               starts and how many articles it holds before the cards. */}
-          <section aria-labelledby="resultados" className="mt-10">
+          {/*
+            The grid sits on paper, matching the home page. The cards are built
+            for a light ground (ink text, muted meta), so a dark page would make
+            every product name invisible.
+          */}
+          <section aria-labelledby="resultados" className="on-paper mt-10 -mx-[var(--spacing-gutter)] px-[var(--spacing-gutter)] py-12">
             <h2 id="resultados" className="sr-only">
               {result.total} {result.total === 1 ? "artigo" : "artigos"}
               {result.pageCount > 1 ? `, página ${result.page} de ${result.pageCount}` : ""}

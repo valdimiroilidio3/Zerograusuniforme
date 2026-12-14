@@ -167,7 +167,7 @@ export default async function ProductPage({ params }: Params) {
               <p className="technical text-[0.5625rem] uppercase tracking-[0.18em] text-ice/80">
                 {product.categoryName ?? "Uniforme"}
               </p>
-              <h1 className="mt-2 text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.05] tracking-[-0.03em] text-bone">
+              <h1 className="display mt-2 text-[clamp(1.9rem,3.6vw,2.9rem)] text-bone">
                 {product.name}
               </h1>
               {/* Naming the colour under the title matters more here than on a

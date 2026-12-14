@@ -106,9 +106,9 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | --- | --- |
 | `npm run lint` | 0 errors, 0 warnings |
 | `npm run typecheck` | clean |
-| `npm test` | **103 passed** (money, sizes, WhatsApp, cart+DB integration, contrast, image pipeline, catalogue) |
-| `npm run build` | success; 103 kB shared JS, 3D in a lazy chunk |
-| `npm run e2e` | **54 assertions passed**, run 5× against `next start` |
+| `npm test` | **106 passed** (money, sizes, WhatsApp, cart+DB integration, contrast, image pipeline, catalogue) |
+| `npm run build` | success; 103 kB shared JS, no WebGL chunk (removed) |
+| `npm run e2e` | **55 assertions passed** against `next start` |
 | Go-live behaviour | Verified both states on a production build: with demo articles published the banner, the image disclaimer and `noindex` are present; after archiving them the banner disappears and a real article is `index, follow` and in the sitemap |
 | Social card | Rendered the OG PNG and inspected it: 1200×630, brand sans, correct copy |
 | Seed / idempotency | 14 products, 6 categories, 34 images generated locally |
@@ -123,8 +123,8 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 
 | Item | Why | What was done instead |
 | --- | --- | --- |
-| Automated **visual** regression (screenshot diff) | No browser binary or system NSS libraries are obtainable in this sandbox; the Playwright/Chrome-for-Testing CDN is outside the network allowlist, and there is no root access to install `libnss3` | Verified rendered HTML structurally: titles, H1s, no duplicate ids, all `<img>` have `alt`, design tokens present in compiled CSS, contrast ratios computed and unit-tested |
-| **Interactive** 3D hero verification | Same — requires a WebGL context | Scene code-split and gated behind capability checks; a full static SVG fallback is the default path and is server-rendered |
+| Automated **visual** regression (screenshot diff) in CI | The Playwright CDN is outside the network allowlist and there is no root to install `libnss3` | Design was verified by screenshotting the production build with a Chromium obtained from npm (`@sparticuz/chromium`, system libs extracted from its own `al2023.tar.br`) driven by `puppeteer-core`, then inspecting at 1440 / 834 / 390 px. That harness is not committed — it was a one-off review, not a test |
+| **3D hero** | Removed by request | The WebGL scene, its chunk gating and the SVG specimen are gone; the hero is a preloaded AVIF photograph in a server component. `three`, `@react-three/*` and `@types/three` were uninstalled |
 | Lighthouse / CWV field numbers | Needs a browser | Bundle sizes measured; no blocking third-party requests; imagery pre-optimised |
 | RLS policies | SQLite has no row-level security; access control is enforced in the server layer | Every admin route resolves the session server-first; documented in SECURITY.md |
 | Real-device WhatsApp hand-off | Needs a phone | Message construction and `wa.me` encoding are unit-tested (single encoding, decoded byte-for-byte) |
