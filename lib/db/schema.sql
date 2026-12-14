@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS product_images (
   width      INTEGER,
   height     INTEGER,
   blur_data  TEXT,
-  -- Colourway this image shows, as a stable colour code (azul-marinho, branco…).
+  -- Colourway this image shows, as the variant display name (Azul-marinho, Branco…).
   -- NULL means the image is not colour-specific. Present because a school list
   -- is read by colour: picking "azul-marinho" must show navy, never the colour
   -- that happened to be photographed first.
