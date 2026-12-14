@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060607",
+  themeColor: "#eff7ff",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -43,7 +43,7 @@ export const viewport: Viewport = {
 export default function StoreRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-MZ" className={`${GeistMono.variable}`} suppressHydrationWarning>
-      <body className="min-h-dvh antialiased">
+      <body className="store-theme min-h-dvh antialiased">
         <a
           href="#conteudo"
           className="sr-only-focusable fixed left-4 top-4 z-[120] rounded-sm bg-bone px-4 py-2 text-sm font-medium text-ink"
