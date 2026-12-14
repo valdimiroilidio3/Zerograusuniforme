@@ -4,8 +4,10 @@ Os originais de onde `npm run images` deriva tudo o que a loja serve.
 
 ## Regras
 
-- **Um ficheiro por artigo**, nomeado `p-<peça>.webp`; o herói é `hero-01.webp`.
-- **WebP q92**, não PNG. Os PNG originais somavam 18 MB; em WebP ficam em 1,2 MB
+- **Um ficheiro por cor**, nomeado `<artigo>--<cor>.webp`; o herói é `hero-01.webp`.
+  O nome não é um detalhe: é o que impede uma fotografia de representar outra cor.
+  `polo-escolar--branco` só pode ser usado na polo branca.
+- **WebP q92**, não PNG. Os PNG originais somavam 18 MB; em WebP ficam em ~2 MB
   sem diferença visível, e `tests/images.test.ts` falha acima de 4 MB.
 - **Não editar `public/media/` à mão** — é saída gerada. Alterar um master e
   correr `npm run images` antes de `npm run db:seed`, porque o seed lê o
@@ -21,32 +23,36 @@ parecer uma loja e não uma coleção de imagens.
 
 ## Cobertura
 
-Com master:
+15 de 40 combinações artigo+cor têm fotografia. As restantes mostram a prancha
+técnica da cor certa — nunca a fotografia de outra cor.
 
-| master | artigo |
-| --- | --- |
-| `hero-01` | herói |
-| `p-shirt-long` | Camisa Operacional Manga Longa |
-| `p-shirt-short` | Camisa Operacional Manga Curta |
-| `p-shirt-linen` | Camisa Manga Curta Linho |
-| `p-polo` | Polo de Serviço |
-| `p-polo-tech` | Polo Técnica |
-| `p-cargo` | Calça Cargo Operacional |
-| `p-trousers-straight` | Calça de Serviço Recta |
-| `p-apron` | Avental de Cozinha |
-| `p-jacket-op` | Blusão Operacional |
+| master | artigo | cor |
+| --- | --- | --- |
+| `hero-01` | herói | — |
+| `camisa-manga-curta--branco` | Camisa de Uniforme Manga Curta | branco |
+| `camisa-manga-comprida--azul-marinho` | Camisa de Uniforme Manga Comprida | azul-marinho |
+| `polo-escolar--branco` | Polo de Uniforme | branco |
+| `polo-escolar--azul-marinho` | Polo de Uniforme | azul-marinho |
+| `polo-escolar--verde-escola` | Polo de Uniforme | verde-escola |
+| `t-shirt-escolar--azul-marinho` | T-shirt de Uniforme | azul-marinho |
+| `t-shirt-escolar--cinza-claro` | T-shirt de Uniforme | cinza-claro |
+| `calca-de-uniforme--azul-marinho` | Calça de Uniforme | azul-marinho |
+| `calca-de-uniforme--preto` | Calça de Uniforme | preto |
+| `calca-de-uniforme--caqui` | Calça de Uniforme | caqui |
+| `calca-de-fato--cinza-escuro` | Calça de Fato de Uniforme | cinza-escuro |
+| `saia-de-uniforme--azul-marinho` | Saia de Uniforme Pregueada | azul-marinho |
+| `saia-de-uniforme--xadrez` | Saia de Uniforme Pregueada | xadrez |
+| `casaco-de-uniforme--azul-marinho` | Casaco de Uniforme | azul-marinho |
+| `colete-de-uniforme--azul-marinho` | Colete de Uniforme | azul-marinho |
 
-**Sem master** — mostram a prancha técnica como imagem principal:
+**Sem fotografia** — mostram a prancha técnica da cor como imagem principal:
+camiseira xadrez, polo manga comprida, blusão de fato, fatos completos, laço,
+meias, cinto e boné, e as cores claras/vermelhas de vários artigos.
 
-- `p-bata` — Bata de Actuação (ZG-BAT-09)
-- `p-hoodie` — Blusão Com Capuz (ZG-BCP-08)
-- `p-cap` — Boné de Serviço (ZG-BON-11)
-- `p-bag` — Saco de Serviço (ZG-SSV-12)
-- `p-tshirt` — T-shirt Base de Uniforme (ZG-TSR-13)
-
-Para acrescentar: criar o master com o nome acima, registá-lo em
-`PRODUCT_MASTERS` dentro de `scripts/images.mjs`, correr `npm run images` e
-depois `npm run db:seed -- --force`.
+Para acrescentar: criar o master com o nome `<artigo>--<cor>.webp`, correr
+`npm run images` e depois `npm run db:seed -- --force`. Não há lista de slugs
+para editar — `scripts/images.mjs` descobre os masters pelo nome do ficheiro, e
+um nome mal escrito simplesmente não casa com nenhuma cor.
 
 ## Substituir por fotografia real
 

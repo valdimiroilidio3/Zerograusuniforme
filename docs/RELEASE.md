@@ -24,24 +24,37 @@ site never fabricates a number.
 Images are a build step, not a runtime concern.
 
 ```
-assets/photography/*.webp     masters — committed, ~1.2 MB total, q92
+assets/photography/<produto>--<cor>.webp   masters — committed, ~2.3 MB, q92
         │  npm run images
         ▼
-public/media/products/<slug>-{420,840}.{avif,webp}   + LQIP in the manifest
-public/media/hero/hero-01-{960,1600,2400}.{avif,webp} + poster
+public/media/products/<produto>--<cor>-{420,840}.{avif,webp}  + LQIP in the manifest
+public/media/hero/hero-01-{960,1600,2400}.{avif,webp}         + poster
 ```
 
-`npm run images` must be re-run whenever a master changes, **before**
-`npm run db:seed`, because the seeder reads `public/media/manifest.json` to
-attach the right file and intrinsic size to each product. `tests/images.test.ts`
-fails if the manifest promises a file that is not there.
+**A master is named for the colour it shows.** `polo-escolar--azul-marinho.webp`
+may only ever be used on the navy polo. This is the whole reason the pipeline
+keys on `<produto>--<cor>` instead of a hand-maintained slug map: a hand-written
+map is how a white photograph ends up behind a navy swatch, and a parent
+ordering from a school list has no way to notice.
+
+`npm run images` discovers masters from filenames and must be re-run whenever one
+changes, **before** `npm run db:seed`, because the seeder reads
+`public/media/manifest.json` to attach the right file and intrinsic size to each
+colourway. Two tests guard this:
+
+- `tests/images.test.ts` fails if the manifest promises a file that is not
+  there, or if a photo's name does not match a real product **and** one of that
+  product's colours.
+- `tests/catalogue.test.ts` fails if a product uses a colour with no profile, or
+  a garment type with no plate template.
+
+Each colour gets **two** images: its own photograph (when one has been shot) and
+its own technical plate, both tagged with the colour in `product_images.color`.
+Choosing a swatch on the product page swaps both, via `ProductColourProvider`.
 
 Replacing a product's photography with the store's own: upload it in `/admin`.
-Uploaded images take precedence over the demo photograph and are served from
-`/api/uploads` (single optimised file, not variable width).
-
-The technical plates are still generated — they are the second image in the
-gallery, not the first.
+Uploaded images take precedence and are served from `/api/uploads` (single
+optimised file, not variable width).
 
 ## First deploy
 
@@ -93,7 +106,7 @@ policies if the database is ever exposed directly. Nothing in `app/` or
 | --- | --- |
 | `npm run lint` | 0 errors, 0 warnings |
 | `npm run typecheck` | clean |
-| `npm test` | **86 passed** (money, sizes, WhatsApp, cart+DB integration, contrast, image pipeline) |
+| `npm test` | **103 passed** (money, sizes, WhatsApp, cart+DB integration, contrast, image pipeline, catalogue) |
 | `npm run build` | success; 103 kB shared JS, 3D in a lazy chunk |
 | `npm run e2e` | **54 assertions passed**, run 5× against `next start` |
 | Go-live behaviour | Verified both states on a production build: with demo articles published the banner, the image disclaimer and `noindex` are present; after archiving them the banner disappears and a real article is `index, follow` and in the sitemap |

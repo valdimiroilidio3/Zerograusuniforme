@@ -6,10 +6,13 @@ import { getSettings } from "@/lib/repo/settings";
 import { formatMZNDetailed } from "@/lib/money";
 import { ProductPurchase } from "@/components/store/product-purchase";
 import { ProductGallery } from "@/components/store/product-gallery";
+import { ProductColourProvider } from "@/components/store/product-colour";
+import { ColourDetail } from "@/components/store/colour-detail";
 import { ProductCard } from "@/components/store/product-card";
 import { WhatsAppIcon } from "@/components/ui/marks";
 import { ButtonLink } from "@/components/ui/button";
 import { absoluteUrl, SITE } from "@/lib/site";
+import { labelSize, sortSizes, summariseSizes } from "@/lib/sort-sizes";
 
 export const dynamic = "force-dynamic";
 
@@ -55,9 +58,34 @@ export default async function ProductPage({ params }: Params) {
   const settings = getSettings();
   const whatsapp = settings.whatsappEffective;
 
-  const sizes = [...new Set(product.variants.map((v) => v.size).filter(Boolean))] as string[];
+  const sizes = sortSizes(
+    [...new Set(product.variants.map((v) => v.size).filter(Boolean))] as string[],
+  );
   const colors = [...new Set(product.variants.map((v) => v.color).filter(Boolean))] as string[];
   const soldOut = product.variants.length > 0 && product.variants.every((v) => !v.isAvailable);
+
+  /*
+   * Gallery images, resolved on the server.
+   *
+   * The photograph base is still derived from the URL because the media
+   * pipeline writes `/media/products/<name>-<width>.avif`; the widths come from
+   * the stored dimensions so no regex has to guess them. `color` rides along so
+   * the gallery can show the chosen colourway.
+   */
+  const galleryImages = product.images.map((image) => {
+    const match = /^\/media\/products\/([a-z0-9-]+)-(\d+)\.(?:avif|webp)$/.exec(image.imageUrl);
+    return {
+      id: image.id,
+      base: match ? `/media/products/${match[1]}` : null,
+      url: image.imageUrl,
+      alt: image.altText,
+      width: image.width ?? null,
+      height: image.height ?? null,
+      blurData: image.blurData ?? null,
+      kind: (match ? "foto" : "ficha") as "foto" | "ficha",
+      color: image.color,
+    };
+  });
 
   const jsonLd =
     !product.isDemo && product.status === "published"
@@ -118,29 +146,17 @@ export default async function ProductPage({ params }: Params) {
         <span className="text-mist">{product.sku}</span>
       </nav>
 
-      <div className="mt-8 grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+      {/* Colour selection is shared by the gallery and the picker, so both are
+          wrapped here. Initial colour is the only one available, if there is
+          exactly one — otherwise the shopper chooses and nothing is assumed. */}
+      <ProductColourProvider initial={colors.length === 1 ? colors[0] : null}>
+        <div className="mt-8 grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         {/* ------------------------------ gallery ---------------------------- */}
         <div>
           <ProductGallery
             productName={product.name}
             demo={product.isDemo}
-            images={product.images.map((image) => {
-              // Photographs are pre-built under /media/products and carry a
-              // srcset; the technical plate is a single upload.
-              const match = /^\/media\/products\/([a-z0-9-]+)-(\d+)\.(?:avif|webp)$/.exec(
-                image.imageUrl,
-              );
-              return {
-                id: image.id,
-                base: match ? `/media/products/${match[1]}` : null,
-                url: image.imageUrl,
-                alt: image.altText,
-                width: image.width ?? null,
-                height: image.height ?? null,
-                blurData: image.blurData ?? null,
-                kind: match ? "foto" : "ficha",
-              } as const;
-            })}
+            images={galleryImages}
           />
         </div>
 
@@ -154,6 +170,18 @@ export default async function ProductPage({ params }: Params) {
               <h1 className="mt-2 text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.05] tracking-[-0.03em] text-bone">
                 {product.name}
               </h1>
+              {/* Naming the colour under the title matters more here than on a
+                  fashion site: the school list is read "polo, azul-marinho". */}
+              <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1">
+                {colors.map((name) => (
+                  <span
+                    key={name}
+                    className="technical text-[0.625rem] uppercase tracking-[0.14em] text-smoke"
+                  >
+                    {name}
+                  </span>
+                ))}
+              </p>
             </div>
           </div>
 
@@ -190,7 +218,10 @@ export default async function ProductPage({ params }: Params) {
             <div>
               <dt className="label">Tamanhos</dt>
               <dd className="technical mt-1 text-sm text-bone">
-                {sizes.length > 0 ? sizes.join(" · ") : "Tamanho único"}
+                {sizes.length > 0 ? summariseSizes(sizes) : "Tamanho único"}
+                <span className="mt-1 block text-[0.6875rem] normal-case tracking-normal text-smoke">
+                  {sizes.map((size) => labelSize(size)).join(" · ")}
+                </span>
               </dd>
             </div>
             <div>
@@ -210,6 +241,7 @@ export default async function ProductPage({ params }: Params) {
                 size: v.size,
                 color: v.color,
                 colorHex: v.colorHex,
+                type: v.type,
                 isAvailable: v.isAvailable,
                 stockQuantity: v.stockQuantity,
                 priceOverride: v.priceOverride,
@@ -238,6 +270,18 @@ export default async function ProductPage({ params }: Params) {
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-mist">
                 {product.description || "Descrição detalhada a confirmar com a loja."}
               </p>
+              {/* The colour's own copy, switched with the swatch. Colour is part
+                  of the article, so it gets a paragraph of its own. */}
+              <ColourDetail
+                options={colors.map((name) => {
+                  const variant = product.variants.find((v) => v.color === name);
+                  return {
+                    name,
+                    note: variant?.colorNote ?? null,
+                    hex: variant?.colorHex ?? null,
+                  };
+                })}
+              />
             </section>
 
             <section className="rounded-sm border border-bone/12 bg-carbon p-4">
@@ -254,7 +298,8 @@ export default async function ProductPage({ params }: Params) {
             </section>
           </div>
         </div>
-      </div>
+        </div>
+      </ProductColourProvider>
 
       {related.length > 0 && (
         <section aria-labelledby="relacionados" className="mt-24">
@@ -262,7 +307,7 @@ export default async function ProductPage({ params }: Params) {
             <div>
               <p className="label">Continuação</p>
               <h2 id="relacionados" className="display mt-2 text-[clamp(1.8rem,3.6vw,2.8rem)]">
-                Também para equipa
+                Outras peças do uniforme
               </h2>
             </div>
             <ButtonLink href="/catalogo" variant="ghost" size="sm">

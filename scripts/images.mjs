@@ -28,19 +28,36 @@ const PRODUCT_RATIO = 4 / 5;
 const HERO_WIDTHS = [960, 1600, 2400];
 const HERO_RATIO = 16 / 9;
 
-const PRODUCT_MASTERS = {
-  "p-shirt-long": "camisa-operacional-manga-longa",
-  "p-shirt-short": "camisa-operacional-manga-curta",
-  "p-shirt-linen": "camisa-manga-curta-linho",
-  "p-polo": "polo-servico",
-  "p-polo-tech": "polo-tecnica",
-  "p-cargo": "calca-cargo-operacional",
-  "p-trousers-straight": "calca-servico-recta",
-  "p-apron": "avental-cozinha",
-  "p-jacket-op": "blusao-operacional",
-};
+/*
+ * Masters are discovered from filenames, not listed by hand.
+ *
+ *   <product-slug>--<colour-code>.webp   one colourway of one product
+ *   <product-slug>.webp                  the product, when colour is irrelevant
+ *   hero-*.webp                          hero stills
+ *
+ * Keying on product + colour is the whole point: a school list says
+ * "polo, azul-marinho", and the photo the parent sees must be that colour, not
+ * whichever colour happened to be shot first. Listing them by hand is how you
+ * end up with the wrong colour behind the wrong swatch.
+ */
+function discoverMasters(files) {
+  const products = new Map(); // key -> { slug, colour|null, file }
+  const hero = [];
+  for (const file of files) {
+    if (!file.endsWith(".webp")) continue;
+    const base = file.replace(/\.webp$/, "");
+    if (base.startsWith("hero-")) {
+      hero.push({ name: base, file });
+      continue;
+    }
+    const split = base.split("--");
+    const slug = split[0];
+    const colourCode = split[1] ?? null;
+    products.set(base, { slug, colourCode, base });
+  }
+  return { products, hero };
+}
 
-const HERO_MASTERS = { "hero-01": "hero-01" };
 
 async function emit(buffer, base, widths, ratio, quality) {
   const written = [];
@@ -68,18 +85,21 @@ async function main() {
   const manifest = { products: {}, hero: [] };
   let bytes = 0;
 
-  for (const [master, slug] of Object.entries(PRODUCT_MASTERS)) {
+  const masterFiles = (await fs.readdir(MASTERS)).filter((f) => f.endsWith(".webp"));
+  const { products: productMasters, hero: heroMasters } = discoverMasters(masterFiles);
+
+  for (const { base: key } of productMasters.values()) {
     let buffer;
     try {
-      buffer = await fs.readFile(path.join(MASTERS, `${master}.webp`));
+      buffer = await fs.readFile(path.join(MASTERS, `${key}.webp`));
     } catch {
-      console.warn(`  ! master em falta: ${master}.webp — ignorado`);
+      console.warn(`  ! master em falta: ${key}.webp — ignorado`);
       continue;
     }
 
     const files = await emit(
       buffer,
-      path.join(OUT, "products", slug),
+      path.join(OUT, "products", key),
       PRODUCT_WIDTHS,
       PRODUCT_RATIO,
       { avif: 52, webp: 78 },
@@ -91,23 +111,28 @@ async function main() {
       .toBuffer();
 
     const largest = PRODUCT_WIDTHS[PRODUCT_WIDTHS.length - 1];
-    manifest.products[slug] = {
-      base: `/media/products/${slug}`,
+    manifest.products[key] = {
+      base: `/media/products/${key}`,
       width: largest,
       height: Math.round(largest / PRODUCT_RATIO),
       blurData: `data:image/webp;base64,${blur.toString("base64")}`,
+      // Recorded so the seed can resolve a photo by product + colour without
+      // parsing the filename. "polo-escolar--branco" means what it says.
+      slug: key.split("--")[0],
+      colour: key.split("--")[1] ?? null,
     };
 
     for (const file of files) bytes += (await fs.stat(file)).size;
-    process.stdout.write(`  · ${slug}\n`);
+    process.stdout.write(`  · ${key}\n`);
   }
 
-  for (const [master, name] of Object.entries(HERO_MASTERS)) {
+  if (heroMasters.length === 0) console.warn("  ! nenhum master de herói encontrado");
+  for (const { name } of heroMasters) {
     let buffer;
     try {
-      buffer = await fs.readFile(path.join(MASTERS, `${master}.webp`));
+      buffer = await fs.readFile(path.join(MASTERS, `${name}.webp`));
     } catch {
-      console.warn(`  ! master em falta: ${master}.webp — ignorado`);
+      console.warn(`  ! master em falta: ${name}.webp — ignorado`);
       continue;
     }
 

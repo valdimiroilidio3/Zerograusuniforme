@@ -42,6 +42,8 @@ interface VariantRow {
   size: string | null;
   color: string | null;
   color_hex: string | null;
+  color_note: string | null;
+  type: string | null;
   price_override: number | null;
   stock_quantity: number | null;
   is_available: number;
@@ -55,6 +57,7 @@ interface ImageRow {
   width: number | null;
   height: number | null;
   blur_data: string | null;
+  color: string | null;
   sort_order: number;
 }
 
@@ -72,6 +75,8 @@ function mapVariant(row: VariantRow): Variant {
     size: row.size,
     color: row.color,
     colorHex: row.color_hex,
+    colorNote: row.color_note,
+    type: row.type,
     priceOverride: row.price_override,
     stockQuantity: row.stock_quantity,
     isAvailable: row.is_available === 1,
@@ -87,6 +92,7 @@ function mapImage(row: ImageRow): ProductImage {
     width: row.width,
     height: row.height,
     blurData: row.blur_data,
+    color: row.color,
     sortOrder: row.sort_order,
   };
 }

@@ -103,7 +103,7 @@ export default async function HomePage() {
               {STORE.city} · MMXXVI
             </span>
             <span className="technical hidden text-[0.5625rem] uppercase tracking-[0.2em] text-smoke sm:block">
-              uniformes técnicos
+              uniformes escolares
             </span>
           </div>
 
@@ -120,8 +120,8 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-7 max-w-[42ch] text-balance text-[0.9375rem] leading-relaxed text-mist sm:text-base">
-                Uniformes desenhados, cortados e produzidos em Moçambique. Peças técnicas para equipas
-                que trabalham com exigência — do balcão ao turno da madrugada.
+                Uniformes escolares desenhados, cortados e produzidos em Moçambique. Camisas, polos,
+                calças e saias em tamanhos por idade e por altura — para o ano inteiro de aulas.
               </p>
 
               <div className="pointer-events-auto mt-9 flex flex-wrap items-center gap-3">
@@ -185,7 +185,7 @@ export default async function HomePage() {
             <div key={group} className="flex items-center gap-10" aria-hidden={group === 1}>
               {[
                 "Desenhado em Moçambique",
-                "Corte técnico",
+                "Tamanho por idade ou altura",
                 "Produção local",
                 "Reposição planeada",
                 "Atendimento directo",
@@ -345,11 +345,12 @@ export default async function HomePage() {
           <div className="relative max-w-[46ch]">
             <p className="label">04 — Encomendas</p>
             <h2 className="display mt-3 text-[clamp(2rem,4.6vw,3.6rem)]">
-              Preparado para equipar a sua operação
+              O uniforme da escola, em cada cor da lista
             </h2>
             <p className="mt-5 text-sm leading-relaxed text-mist">
-              Quantidades por equipa, personalização de cor e prazos de produção são combinados
-              directamente com a loja. Comece pelo catálogo ou fale connosco.
+              Encomendas para a família ou para a escola inteira. Cada cor tem a sua descrição e a sua
+              ficha técnica, e o tamanho pode ser escolhido por idade ou por altura. Listas de turma e
+              prazos de produção combinam-se directamente com a loja.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/catalogo" size="lg">

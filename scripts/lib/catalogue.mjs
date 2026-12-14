@@ -1,265 +1,402 @@
 /**
  * DEMO CATALOGUE — NOT REAL COMMERCIAL DATA
  * =========================================
+ * ZERO GRAUS UNIFORMES — uniformes ESCOLARES para crianças.
+ *
  * Every product below is demo-only:
  *   • `isDemo: true` in the database
  *   • prices are illustrative MZN values, NOT the store's 2027 prices
- *   • imagery is generated tech flats, NOT photographs of real garments
+ *   • sizes are the two ladders schools actually use: by age (4–16) and by
+ *     height in centimetres (104–176)
  *
  * The storefront shows a persistent demo banner while any published product is
  * flagged demo, and `npm run db:go-live` archives all of them in one step.
  *
- * Names, references and descriptions describe uniform *categories* the store
- * actually carries (camisa, calça, blusão, bata, polo, boné, avental); no
- * invented brand collaborations, certifications or materials grades.
+ * Colour names are the ones written on a school's uniform list — azul-marinho,
+ * branco, bege, verde, xadrez — and every colour carries a `code` so the same
+ * colour is spelled identically across products. A parent comparing the navy
+ * shirt with the navy cardigan must not have to wonder whether "Azul Noite"
+ * and "Azul Petróleo" are the same fabric.
  */
+
+/**
+ * The school colour book.
+ *
+ * `hex` is the swatch shown in the UI and the value the technical plate uses;
+ * it is a faithful approximation, not a Pantone reference. `code` is stable and
+ * is what a variant, a URL and a photograph file are keyed on.
+ */
+export const SCHOOL_COLOURS = {
+  "azul-marinho": { name: "Azul-marinho", hex: "#26364d" },
+  "azul-claro": { name: "Azul-claro", hex: "#7f9cb8" },
+  branco: { name: "Branco", hex: "#f2f0ea" },
+  "cinza-claro": { name: "Cinza-claro", hex: "#b4b6b8" },
+  "cinza-escuro": { name: "Cinza-escuro", hex: "#4a4d52" },
+  bege: { name: "Bege", hex: "#cbbd9e" },
+  caqui: { name: "Caqui", hex: "#a3936f" },
+  "verde-escola": { name: "Verde-escola", hex: "#3f5d45" },
+  "verde-menta": { name: "Verde-menta", hex: "#9dbba8" },
+  "vermelho-escola": { name: "Vermelho-escola", hex: "#8c3b34" },
+  preto: { name: "Preto", hex: "#1c1c1f" },
+  xadrez: { name: "Xadrez", hex: "#6b6455" },
+};
+
+/** Look up a colour by code, failing loudly at seed time rather than silently. */
+export function colour(code) {
+  const entry = SCHOOL_COLOURS[code];
+  if (!entry) throw new Error(`cor desconhecida: ${code}`);
+  return { code, ...entry };
+}
+
+const AGES = ["4", "6", "8", "10", "12", "14"];
+const AGES_WIDE = ["4", "6", "8", "10", "12", "14", "16"];
+const AGES_EARLY = ["4", "6", "8", "10", "12"];
 
 export const CATEGORIES = [
   {
-    slug: "camisas",
-    name: "Camisas",
+    slug: "camisas-e-camiseiras",
+    name: "Camisas & Camiseiras",
     description:
-      "Camisas de trabalho com colarinho estruturado, tecido resistente e acabamentos reforçados.",
-    plate: { accent: "#7f93ab", surface: "graphite" },
+      "Camisas de uniforme escolar, manga curta e comprida, em tecido lavável que aguenta o ano inteiro.",
+    plate: { accent: "#4a5f7a", surface: "graphite" },
     sortOrder: 10,
   },
   {
-    slug: "polos",
-    name: "Polos",
-    description: "Polos em malha de algodão com gola canelada, para fardamento diário.",
-    plate: { accent: "#8f9a86", surface: "dark" },
+    slug: "polo-e-t-shirts",
+    name: "Polo & T-shirts",
+    description: "Polo e t-shirts do uniforme diário, em algodão e malha leve, com gola reforçada.",
+    plate: { accent: "#5b6f52", surface: "dark" },
     sortOrder: 20,
   },
   {
-    slug: "calcas",
-    name: "Calças",
-    description: "Calças técnicas e de serviço, com bainhas reforçadas e bolsos utilitários.",
-    plate: { accent: "#5d6b7d", surface: "dark" },
+    slug: "calcas-e-saias",
+    name: "Calças & Saias",
+    description:
+      "Calças e saias de uniforme com cintura ajustável — a peça que mais muda durante o ano.",
+    plate: { accent: "#6d6252", surface: "dark" },
     sortOrder: 30,
   },
   {
-    slug: "blusoes",
-    name: "Blusões",
-    description: "Jaquetas de trabalho para turnos, com bolsos duplos e fecho reforçado.",
-    plate: { accent: "#4a5560", surface: "graphite" },
+    slug: "casacos-e-coletes",
+    name: "Casacos & Coletes",
+    description: "Casacos, coletes e blusões de uniforme para as manhãs frias e o resto do dia.",
+    plate: { accent: "#3f4a5a", surface: "graphite" },
     sortOrder: 40,
   },
   {
-    slug: "batas-e-aventais",
-    name: "Batas & Aventais",
-    description: "Batas e aventais para cozinha, clínica e atendimento ao público.",
-    plate: { accent: "#a89a7c", surface: "dark" },
+    slug: "fatos-completos",
+    name: "Fatos Completos",
+    description:
+      "Conjuntos completos de uniforme, prontos para o primeiro dia — uma peça, um preço.",
+    plate: { accent: "#54524a", surface: "dark" },
     sortOrder: 50,
   },
   {
-    slug: "acessorios",
+    slug: "acessorios-de-uniforme",
     name: "Acessórios",
-    description: "Bonés, sacos de serviço e complementos de uniforme.",
-    plate: { accent: "#8b8b93", surface: "dark" },
+    description: "Meias, laços, cintos e bonés que completam o uniforme da escola.",
+    plate: { accent: "#6b6b70", surface: "dark" },
     sortOrder: 60,
   },
 ];
 
-/** @type {Array<{slug:string,name:string,sku:string,category:string,type:string,description:string,basePrice:number,palette:Array<{name:string,hex:string,surface:string,sizes:string[]}>,featured?:boolean}>} */
+/**
+ * @type {Array<{
+ *   slug: string, name: string, sku: string, category: string, type: string,
+ *   description: string, basePrice: number, ladder: "age"|"height"|"auto",
+ *   palette: Array<{code: string, surface: string, sizes: string[]}>,
+ *   featured?: boolean
+ * }>}
+ */
 export const PRODUCTS = [
+  /* ------------------------- camisas & camiseiras ------------------------ */
   {
-    slug: "camisa-operacional-manga-longa",
-    name: "Camisa Operacional Manga Longa",
-    sku: "ZG-CML-01",
-    category: "camisas",
+    slug: "camisa-manga-curta",
+    name: "Camisa de Uniforme Manga Curta",
+    sku: "ZG-CMC-01",
+    category: "camisas-e-camiseiras",
     type: "shirt",
     featured: true,
+    ladder: "age",
     description:
-      "Camisa operacional de manga longa com colarinho estruturado, pala de botões e dois bolsos de peito. Corte recto pensado para uso prolongado em turno. Confeccionada em Moçambique pela ZERO GRAUS.",
-    basePrice: 245000,
-    palette: [
-      { name: "Azul Petróleo", hex: "#2b3b50", surface: "graphite", sizes: ["S", "M", "L", "XL", "XXL"] },
-      { name: "Cinza Chumbo", hex: "#3c4046", surface: "dark", sizes: ["S", "M", "L", "XL"] },
-    ],
-  },
-  {
-    slug: "camisa-operacional-manga-curta",
-    name: "Camisa Operacional Manga Curta",
-    sku: "ZG-CMC-02",
-    category: "camisas",
-    type: "shirt",
-    description:
-      "Versão de manga curta da camisa operacional, para climas quentes e turnos diurnos. Mesmo colarinho estruturado, mesma pala de botões, tecido mais leve.",
-    basePrice: 215000,
-    palette: [
-      { name: "Branco Osso", hex: "#dfdacd", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Areia", hex: "#b8a98d", surface: "dark", sizes: ["M", "L", "XL"] },
-    ],
-  },
-  {
-    slug: "polo-servico",
-    name: "Polo de Serviço",
-    sku: "ZG-PSV-03",
-    category: "polos",
-    type: "polo",
-    featured: true,
-    description:
-      "Polo em malha de algodão com gola canelada, carcela de três botões e bainha dupla. Peça base de fardamento para atendimento e balcão.",
-    basePrice: 165000,
-    palette: [
-      { name: "Verde Musgo", hex: "#55603f", surface: "graphite", sizes: ["XS", "S", "M", "L", "XL"] },
-      { name: "Preto", hex: "#1b1b1e", surface: "dark", sizes: ["S", "M", "L", "XL", "XXL"] },
-    ],
-  },
-  {
-    slug: "polo-tecnica",
-    name: "Polo Técnica",
-    sku: "ZG-PTC-04",
-    category: "polos",
-    type: "polo",
-    description:
-      "Polo de malha técnica leve, com gola reforçada e costuras planas. Pensada para equipas em movimento e lavagens frequentes.",
-    basePrice: 185000,
-    palette: [
-      { name: "Grafite", hex: "#33363b", surface: "dark", sizes: ["S", "M", "L", "XL"] },
-      { name: "Azul Ice", hex: "#5c7f9c", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-    ],
-  },
-  {
-    slug: "calca-servico-recta",
-    name: "Calça de Serviço Recta",
-    sku: "ZG-CSR-05",
-    category: "calcas",
-    type: "trousers",
-    featured: true,
-    description:
-      "Calça de serviço de corte recto, cintura regulável com presilhas, bolsos laterais e bainha reforçada. Tecido com resistência a abrasão para uso diário.",
-    basePrice: 295000,
-    palette: [
-      { name: "Preto Técnico", hex: "#1d1e22", surface: "graphite", sizes: ["36", "38", "40", "42", "44", "46"] },
-      { name: "Caqui", hex: "#8d7f63", surface: "dark", sizes: ["38", "40", "42", "44"] },
-    ],
-  },
-  {
-    slug: "calca-cargo-operacional",
-    name: "Calça Cargo Operacional",
-    sku: "ZG-CCO-06",
-    category: "calcas",
-    type: "trousers",
-    description:
-      "Calça cargo com bolsos de perna, reforço nos joelhos e cós com presilhas laterais. Para trabalho de campo e equipas técnicas.",
-    basePrice: 325000,
-    palette: [
-      { name: "Verde Operacional", hex: "#3f4a38", surface: "dark", sizes: ["38", "40", "42", "44", "46"] },
-      { name: "Grafite", hex: "#2c2e33", surface: "graphite", sizes: ["36", "38", "40", "42", "44"] },
-    ],
-  },
-  {
-    slug: "blusao-operacional",
-    name: "Blusão Operacional",
-    sku: "ZG-BOP-07",
-    category: "blusoes",
-    type: "jacket",
-    featured: true,
-    description:
-      "Blusão de trabalho com gola desportiva, dois bolsos de peito com portinhola e fecho central. Camada exterior para turnos noturnos e deslocações.",
-    basePrice: 465000,
-    palette: [
-      { name: "Charcoal", hex: "#2a2c31", surface: "graphite", sizes: ["S", "M", "L", "XL", "XXL"] },
-      { name: "Azul Noite", hex: "#25313f", surface: "dark", sizes: ["M", "L", "XL"] },
-    ],
-  },
-  {
-    slug: "blusao-com-capuz",
-    name: "Blusão Com Capuz",
-    sku: "ZG-BCP-08",
-    category: "blusoes",
-    type: "hoodie",
-    description:
-      "Blusão com capuz duplo, cordão de ajuste e punhos canelados. Peça de abrigo para equipas em turnos madrugada.",
-    basePrice: 425000,
-    palette: [
-      { name: "Osso", hex: "#cfc8b8", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Preto", hex: "#1c1c1f", surface: "dark", sizes: ["M", "L", "XL", "XXL"] },
-    ],
-  },
-  {
-    slug: "bata-atuacao",
-    name: "Bata de Actuação",
-    sku: "ZG-BAT-09",
-    category: "batas-e-aventais",
-    type: "coat",
-    description:
-      "Bata comprida de corte cruzado, com fecho de pressão e dois bolsos frontais. Para farmácia, laboratório e atendimento clínico.",
-    basePrice: 265000,
-    palette: [
-      { name: "Branco Clínico", hex: "#e6e2d8", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Verde Clínico", hex: "#4c6b5c", surface: "graphite", sizes: ["S", "M", "L"] },
-    ],
-  },
-  {
-    slug: "avental-cozinha",
-    name: "Avental de Cozinha",
-    sku: "ZG-AVC-10",
-    category: "batas-e-aventais",
-    type: "apron",
-    description:
-      "Avental de cozinha com peitoril, bolso central de duas divisórias e fita de cintura ajustável. Tecido lavável a alta temperatura.",
-    basePrice: 145000,
-    palette: [
-      { name: "Linho Escuro", hex: "#3b3a34", surface: "dark", sizes: ["Único"] },
-      { name: "Areia", hex: "#a89a7c", surface: "dark", sizes: ["Único"] },
-    ],
-  },
-  {
-    slug: "bone-servico",
-    name: "Boné de Serviço",
-    sku: "ZG-BON-11",
-    category: "acessorios",
-    type: "cap",
-    description:
-      "Boné de seis gomos com aba curva e fecho ajustável. Complemento de fardamento para trabalho exterior.",
-    basePrice: 95000,
-    palette: [
-      { name: "Preto", hex: "#1a1a1d", surface: "dark", sizes: ["Único"] },
-      { name: "Azul Petróleo", hex: "#2b3b50", surface: "graphite", sizes: ["Único"] },
-    ],
-  },
-  {
-    slug: "saco-de-servico",
-    name: "Saco de Serviço",
-    sku: "ZG-SSV-12",
-    category: "acessorios",
-    type: "bag",
-    description:
-      "Saco de serviço com asa reforçada, base estruturada e bolso interior. Para transporte de ferramenta e material de turno.",
-    basePrice: 195000,
-    palette: [
-      { name: "Grafite", hex: "#2f3136", surface: "dark", sizes: ["Único"] },
-      { name: "Caqui", hex: "#8d7f63", surface: "dark", sizes: ["Único"] },
-    ],
-  },
-  {
-    slug: "tee-basica-uniforme",
-    name: "T-shirt Base de Uniforme",
-    sku: "ZG-TSR-13",
-    category: "polos",
-    type: "tee",
-    description:
-      "T-shirt de algodão com gola canelada e bainha dupla. Peça interior de uniforme ou uso em eventos da marca.",
+      "Camisa de uniforme escolar de manga curta, colarinho simples e bolso de peito. Tecido leve, pensado para o calor da sala de aula e para lavar muitas vezes por semana. Corte folgado para crescer com o aluno.",
     basePrice: 125000,
     palette: [
-      { name: "Branco Osso", hex: "#e2ddd1", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Preto", hex: "#191919", surface: "graphite", sizes: ["S", "M", "L", "XL", "XXL"] },
+      { code: "branco", surface: "dark", sizes: AGES_WIDE },
+      { code: "azul-claro", surface: "dark", sizes: AGES_WIDE },
     ],
   },
   {
-    slug: "camisa-manga-curta-linho",
-    name: "Camisa Manga Curta Linho",
-    sku: "ZG-CML-14",
-    category: "camisas",
+    slug: "camisa-manga-comprida",
+    name: "Camisa de Uniforme Manga Comprida",
+    sku: "ZG-CML-02",
+    category: "camisas-e-camiseiras",
     type: "shirt",
+    featured: true,
+    ladder: "age",
     description:
-      "Camisa de manga curta em mistura de linho, para equipas de sala e recepção em clima quente. Colarinho aberto e bolso de peito.",
-    basePrice: 235000,
+      "A mesma camisa de uniforme em manga comprida, para os meses mais frescos e para as escolas que pedem manga comprida todo o ano. Punho com botão e colarinho reforçado.",
+    basePrice: 145000,
     palette: [
-      { name: "Areia Clara", hex: "#c2b295", surface: "graphite", sizes: ["S", "M", "L", "XL"] },
-      { name: "Azul Claro", hex: "#7d93a6", surface: "dark", sizes: ["M", "L", "XL"] },
+      { code: "branco", surface: "dark", sizes: AGES_WIDE },
+      { code: "azul-marinho", surface: "graphite", sizes: AGES_WIDE },
+    ],
+  },
+  {
+    slug: "camiseira-xadrez",
+    name: "Camiseira Xadrez",
+    sku: "ZG-CXZ-03",
+    category: "camisas-e-camiseiras",
+    type: "shirt",
+    ladder: "age",
+    description:
+      "Camiseira de uniforme em xadrez, com botões frontais e dois bolsos. A peça que muitas escolas usam por cima da t-shirt nos dias de apresentação.",
+    basePrice: 165000,
+    palette: [{ code: "xadrez", surface: "graphite", sizes: AGES }],
+  },
+
+  /* --------------------------- polo & t-shirts -------------------------- */
+  {
+    slug: "polo-escolar",
+    name: "Polo de Uniforme",
+    sku: "ZG-POL-04",
+    category: "polo-e-t-shirts",
+    type: "polo",
+    featured: true,
+    ladder: "age",
+    description:
+      "Polo de uniforme em algodão, gola canelada e dois botões. A peça mais pedida pelas escolas — aguenta lavagens seguidas e mantém a cor.",
+    basePrice: 95000,
+    palette: [
+      { code: "branco", surface: "dark", sizes: AGES_WIDE },
+      { code: "azul-marinho", surface: "graphite", sizes: AGES_WIDE },
+      { code: "verde-escola", surface: "dark", sizes: AGES_EARLY },
+    ],
+  },
+  {
+    slug: "t-shirt-escolar",
+    name: "T-shirt de Uniforme",
+    sku: "ZG-TSH-05",
+    category: "polo-e-t-shirts",
+    type: "tee",
+    ladder: "age",
+    description:
+      "T-shirt de uniforme em algodão, gola redonda reforçada com fita interior. Base do uniforme de educação física e dos dias de calor.",
+    basePrice: 75000,
+    palette: [
+      { code: "branco", surface: "dark", sizes: AGES_WIDE },
+      { code: "azul-marinho", surface: "graphite", sizes: AGES_WIDE },
+      { code: "cinza-claro", surface: "dark", sizes: AGES_WIDE },
+    ],
+  },
+  {
+    slug: "polo-manga-comprida",
+    name: "Polo Manga Comprida",
+    sku: "ZG-PMC-06",
+    category: "polo-e-t-shirts",
+    type: "polo",
+    ladder: "age",
+    description:
+      "Polo de manga comprida para o uniforme de Inverno. Mesma malha da polo de manga curta, com punho canelado.",
+    basePrice: 125000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: AGES },
+      { code: "verde-escola", surface: "dark", sizes: AGES },
+    ],
+  },
+
+  /* --------------------------- calças & saias --------------------------- */
+  {
+    slug: "calca-de-uniforme",
+    name: "Calça de Uniforme",
+    sku: "ZG-CAL-07",
+    category: "calcas-e-saias",
+    type: "trousers",
+    featured: true,
+    ladder: "age",
+    description:
+      "Calça de uniforme com cintura elástica ajustável por dentro — cresce com o aluno sem perder o caimento. Bolsos laterais e bainha que pode ser solta.",
+    basePrice: 165000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: AGES_WIDE },
+      { code: "preto", surface: "dark", sizes: AGES_WIDE },
+      { code: "caqui", surface: "dark", sizes: AGES },
+    ],
+  },
+  {
+    slug: "saia-de-uniforme",
+    name: "Saia de Uniforme Pregueada",
+    sku: "ZG-SAI-08",
+    category: "calcas-e-saias",
+    type: "skirt",
+    featured: true,
+    ladder: "age",
+    description:
+      "Saia pregueada de uniforme, com cós elástico e forro curto. As pregas são cosidas na barra para não se desfazerem na lavagem.",
+    basePrice: 155000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: AGES_WIDE },
+      { code: "xadrez", surface: "graphite", sizes: AGES },
+      { code: "cinza-escuro", surface: "graphite", sizes: AGES },
+    ],
+  },
+  {
+    slug: "calca-de-fato",
+    name: "Calça de Fato de Uniforme",
+    sku: "ZG-CFA-09",
+    category: "calcas-e-saias",
+    type: "trousers",
+    ladder: "height",
+    description:
+      "Calça de fato para o uniforme de cerimónia. Corte direito com vinco, forro parcial e cós com presilhas. Escolhida por altura para assentar bem.",
+    basePrice: 215000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: ["104", "116", "128", "140", "152", "164"] },
+      { code: "cinza-escuro", surface: "graphite", sizes: ["104", "116", "128", "140", "152"] },
+    ],
+  },
+
+  /* ------------------------- casacos & coletes -------------------------- */
+  {
+    slug: "casaco-de-uniforme",
+    name: "Casaco de Uniforme",
+    sku: "ZG-CAS-10",
+    category: "casacos-e-coletes",
+    type: "jacket",
+    featured: true,
+    ladder: "age",
+    description:
+      "Casaco de uniforme com fecho, gola subida e dois bolsos. Forro leve para as manhãs frias de Junho e Julho, sem pesar na mochila.",
+    basePrice: 245000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: AGES_WIDE },
+      { code: "verde-escola", surface: "dark", sizes: AGES },
+    ],
+  },
+  {
+    slug: "colete-de-uniforme",
+    name: "Colete de Uniforme",
+    sku: "ZG-COL-11",
+    category: "casacos-e-coletes",
+    type: "vest",
+    ladder: "age",
+    description:
+      "Colete de malha para o uniforme de meia-estação. Veste por cima da camisa sem marcar, e é a peça que os pais pedem em dois tamanhos por ano.",
+    basePrice: 135000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: AGES },
+      { code: "cinza-escuro", surface: "graphite", sizes: AGES },
+      { code: "vermelho-escola", surface: "dark", sizes: AGES_EARLY },
+    ],
+  },
+  {
+    slug: "blusao-de-fato",
+    name: "Blusão de Fato de Uniforme",
+    sku: "ZG-BFA-12",
+    category: "casacos-e-coletes",
+    type: "jacket",
+    ladder: "height",
+    description:
+      "Blusão de fato para o uniforme de cerimónia e eventos da escola. Botões forrados e forro completo, escolhido por altura.",
+    basePrice: 285000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: ["104", "116", "128", "140", "152", "164"] },
+    ],
+  },
+
+  /* --------------------------- fatos completos -------------------------- */
+  {
+    slug: "fato-completo-manga-curta",
+    name: "Fato Completo Manga Curta",
+    sku: "ZG-FMC-13",
+    category: "fatos-completos",
+    type: "set",
+    featured: true,
+    ladder: "age",
+    description:
+      "Conjunto pronto para o primeiro dia: camisa de manga curta, calça ou saia à escolha e laço. Uma referência, um preço, sem ter de juntar peças na loja.",
+    basePrice: 345000,
+    palette: [
+      { code: "branco", surface: "dark", sizes: AGES_WIDE },
+      { code: "azul-claro", surface: "dark", sizes: AGES },
+    ],
+  },
+  {
+    slug: "fato-completo-manga-comprida",
+    name: "Fato Completo Manga Comprida",
+    sku: "ZG-FMG-14",
+    category: "fatos-completos",
+    type: "set",
+    ladder: "height",
+    description:
+      "Conjunto completo de manga comprida para o uniforme de cerimónia: camisa, calça de fato e casaco. Escolhido por altura para o conjunto assentar como deve.",
+    basePrice: 465000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: ["104", "116", "128", "140", "152", "164"] },
+      { code: "cinza-escuro", surface: "graphite", sizes: ["104", "116", "128", "140", "152"] },
+    ],
+  },
+
+  /* ---------------------------- acessórios ----------------------------- */
+  {
+    slug: "laco-de-uniforme",
+    name: "Laço de Uniforme",
+    sku: "ZG-LAC-15",
+    category: "acessorios-de-uniforme",
+    type: "bow",
+    ladder: "auto",
+    description:
+      "Laço de uniforme pré-armado com elástico, para prender em segundos. Disponível nas cores do livro da escola.",
+    basePrice: 45000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: ["Único"] },
+      { code: "vermelho-escola", surface: "dark", sizes: ["Único"] },
+      { code: "xadrez", surface: "graphite", sizes: ["Único"] },
+    ],
+  },
+  {
+    slug: "meias-escolares",
+    name: "Meias Escolares",
+    sku: "ZG-MEI-16",
+    category: "acessorios-de-uniforme",
+    type: "socks",
+    ladder: "auto",
+    description:
+      "Meias escolares de algodão com punho canelado, vendidas em par. Brancas para o uniforme diário, azul-marinho para o de cerimónia.",
+    basePrice: 25000,
+    palette: [
+      { code: "branco", surface: "dark", sizes: ["Único"] },
+      { code: "azul-marinho", surface: "graphite", sizes: ["Único"] },
+    ],
+  },
+  {
+    slug: "cinto-escolar",
+    name: "Cinto Escolar",
+    sku: "ZG-CIN-17",
+    category: "acessorios-de-uniforme",
+    type: "belt",
+    ladder: "auto",
+    description:
+      "Cinto escolar com fivela metálica e furos em toda a extensão, para acompanhar o crescimento. Para as calças e saias de fato.",
+    basePrice: 65000,
+    palette: [
+      { code: "preto", surface: "dark", sizes: ["Único"] },
+      { code: "caqui", surface: "dark", sizes: ["Único"] },
+    ],
+  },
+  {
+    slug: "bone-escolar",
+    name: "Boné Escolar",
+    sku: "ZG-BON-18",
+    category: "acessorios-de-uniforme",
+    type: "cap",
+    ladder: "auto",
+    description:
+      "Boné de uniforme para as actividades ao ar livre e visitas de estudo. Aba curva e fecho ajustável por dentro.",
+    basePrice: 55000,
+    palette: [
+      { code: "azul-marinho", surface: "graphite", sizes: ["Único"] },
+      { code: "verde-escola", surface: "dark", sizes: ["Único"] },
     ],
   },
 ];

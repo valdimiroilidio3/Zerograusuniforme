@@ -66,12 +66,12 @@ async function main() {
 
   /* ------------------------------ search/filter ------------------------- */
   section("2. Search, filter, sort");
-  const searchRes = await fetch(`${BASE}/catalogo?q=ZG-CML-01`);
+  const searchRes = await fetch(`${BASE}/catalogo?q=ZG-CMC-01`);
   const searchHtml = await searchRes.text();
   check(
     "search by SKU narrows results",
-    searchHtml.includes("Camisa Operacional Manga Longa") &&
-      !searchHtml.includes("Boné de Serviço"),
+    searchHtml.includes("Camisa de Uniforme Manga Curta") &&
+      !searchHtml.includes("Boné Escolar"),
   );
 
   const emptyRes = await fetch(`${BASE}/catalogo?q=zzzzzznotathing`);
@@ -96,10 +96,10 @@ async function main() {
     prices.length > 3 && prices.every((value, index) => index === 0 || prices[index - 1] <= value);
   check("sort by ascending price is ordered", sortedOk, prices.slice(0, 6).join(","));
 
-  const catFilter = await (await fetch(`${BASE}/catalogo?categoria=acessorios`)).text();
+  const catFilter = await (await fetch(`${BASE}/catalogo?categoria=acessorios-de-uniforme`)).text();
   check(
     "category filter excludes other categories",
-    catFilter.includes("Boné de Serviço") && !catFilter.includes("Camisa Operacional Manga Longa"),
+    catFilter.includes("Boné Escolar") && !catFilter.includes("Camisa de Uniforme Manga Curta"),
   );
 
   /* -------------------------------- product ----------------------------- */

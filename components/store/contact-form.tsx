@@ -28,7 +28,7 @@ export function ContactForm({
 
   const compose = () => {
     const lines = [
-      "Olá! Gostaria de falar sobre uma encomenda de equipa.",
+      "Olá! Gostaria de falar sobre uma encomenda para a escola.",
       name ? `Nome: ${name}` : null,
       organisation ? `Organização: ${organisation}` : null,
       quantity ? `Quantidade estimada: ${quantity}` : null,
@@ -54,14 +54,14 @@ export function ContactForm({
       return;
     }
     setError(null);
-    const subject = encodeURIComponent("Encomenda de equipa — ZERO GRAUS");
+    const subject = encodeURIComponent("Encomenda para escola — ZERO GRAUS");
     const body = encodeURIComponent(compose());
     window.location.href = `mailto:${storeEmail}?subject=${subject}&body=${body}`;
   };
 
   return (
     <div className="rounded-sm border border-bone/12 bg-carbon p-6 sm:p-8">
-      <h2 className="text-xl tracking-[-0.02em] text-bone">Encomenda de equipa</h2>
+      <h2 className="text-xl tracking-[-0.02em] text-bone">Encomenda para escola</h2>
       <p className="mt-2 text-sm leading-relaxed text-smoke">
         Preencha os campos. Ao continuar, a mensagem é preparada — o envio é feito por si, no
         WhatsApp ou no email.

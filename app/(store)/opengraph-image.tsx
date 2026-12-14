@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export const runtime = "nodejs";
-export const alt = "ZERO GRAUS UNIFORMES — Designed to stand apart";
+export const alt = "ZERO GRAUS UNIFORMES ESCOLARES — o uniforme da escola, em cada cor da lista";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -178,7 +178,7 @@ export default async function OpengraphImage() {
                 fontFamily: fonts.length > 1 ? "Geist" : "sans-serif",
               }}
             >
-              Designed to stand apart. · Pedidos por WhatsApp · Preços em MZN
+              O uniforme da escola, em cada cor da lista · Pedidos por WhatsApp · Preços em MZN
             </div>
           </div>
 

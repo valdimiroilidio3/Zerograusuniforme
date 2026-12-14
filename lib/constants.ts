@@ -13,8 +13,10 @@
  */
 export const STORE = {
   name: "ZERO GRAUS",
-  legalDescriptor: "UNIFORMES",
-  tagline: "Designed to stand apart.",
+  legalDescriptor: "UNIFORMES ESCOLARES",
+  // Portuguese, because the people who read it are parents in Maputo, not a
+  // design jury. "Designed to stand apart" said nothing about school uniforms.
+  tagline: "O uniforme que cresce com o aluno.",
   city: "Maputo",
   country: "Moçambique",
   emailEnvVar: "NEXT_PUBLIC_STORE_EMAIL",

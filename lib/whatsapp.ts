@@ -1,4 +1,5 @@
 import { formatMZNChat } from "./money";
+import { labelSize } from "./sort-sizes";
 import { STORE } from "./constants";
 import type { CartSummary } from "./types";
 
@@ -35,7 +36,12 @@ export function buildWhatsAppMessage(input: WhatsAppOrderInput): string {
   blocks.push("");
   blocks.push("*ARTIGOS*");
   for (const [index, line] of cart.lines.entries()) {
-    const variantParts = [line.size ? `Tamanho: ${line.size}` : null, line.color ? `Cor: ${line.color}` : null]
+    // Size goes to the shop floor, where "8" alone is ambiguous on a children's
+    // uniform: eight years or size eight? The unit travels with the number.
+    const variantParts = [
+      line.size ? `Tamanho: ${labelSize(line.size)}` : null,
+      line.color ? `Cor: ${line.color}` : null,
+    ]
       .filter(Boolean)
       .join(" · ");
     blocks.push(

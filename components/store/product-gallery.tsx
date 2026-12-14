@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { clsx } from "clsx";
 import { Crosshair } from "@/components/ui/marks";
+import { useProductColour } from "./product-colour";
 
 export interface GalleryImage {
   id: string;
@@ -15,6 +16,8 @@ export interface GalleryImage {
   blurData: string | null;
   /** Distinguishes the drawing from the photograph in the thumb strip. */
   kind: "foto" | "ficha";
+  /** Colour code this image depicts; null when the image is not colour-specific. */
+  color?: string | null;
 }
 
 const PHOTO_WIDTHS = [420, 840];
@@ -39,8 +42,39 @@ export function ProductGallery({
   productName: string;
   demo: boolean;
 }) {
+  const selection = useProductColour();
+  const colour = selection?.colour ?? null;
+
+  /*
+   * Filter to the chosen colourway.
+   *
+   * Exactly one photograph and one technical plate per colour, so choosing a
+   * colour swaps both. Images with no colour (a shared product shot) stay
+   * visible in every colourway, which is why the filter is "same colour or
+   * colourless" rather than "same colour".
+   */
+  const forColour = useMemo(
+    () =>
+      colour ? images.filter((image) => !image.color || image.color === colour) : images,
+    [images, colour],
+  );
+
   const [activeId, setActiveId] = useState(images[0]?.id ?? null);
-  const active = images.find((image) => image.id === activeId) ?? images[0];
+
+  // On a colour change, jump to that colour's photograph. Beats leaving the
+  // shopper looking at the previous colour's plate while the swatch says navy.
+  useEffect(() => {
+    if (!colour) return;
+    const preferred = forColour.find((image) => image.color === colour && image.kind === "foto")
+      ?? forColour.find((image) => image.color === colour);
+    if (preferred) setActiveId(preferred.id);
+  }, [colour, forColour]);
+
+  const visible = forColour.length > 0 ? forColour : images;
+  const active =
+    visible.find((image) => image.id === activeId) ??
+    visible[0] ??
+    images[0];
 
   if (!active) {
     return (
@@ -118,9 +152,9 @@ export function ProductGallery({
         )}
       </div>
 
-      {images.length > 1 && (
+      {visible.length > 1 && (
         <ul className="mt-3 grid grid-cols-4 gap-3">
-          {images.map((image, index) => {
+          {visible.map((image, index) => {
             const selected = image.id === active.id;
             return (
               <li key={image.id}>

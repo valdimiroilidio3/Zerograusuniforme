@@ -406,7 +406,290 @@ const TEMPLATES = {
       measure: { y: shoulderY + 150, from: CX - halfTop, to: CX + halfTop, label: "PEITO" },
     };
   },
+
+  /**
+   * Checked overshirt (camiseira). Same block as `shirt` but with two chest
+   * pockets and a yoke — the checked article is a distinct garment, not a
+   * tinted plain shirt, so it gets its own drawing.
+   */
+  "check-shirt": () => {
+    const shoulderY = 346;
+    const hemY = 1120;
+    const halfTop = 196;
+    const halfHem = 212;
+    const v = body({ shoulderY, hemY, halfTop, halfHem, neckDrop: 44, neckHalf: 82 });
+    const sl = sleeve({ shoulderY, halfTop, length: 430, flare: 30, cuffW: 92 });
+    return {
+      body: v,
+      sleeves: [sl.d, mirror(sl.d)],
+      lines: [
+        sl.cuffLine, mirror(sl.cuffLine),
+        `M ${n(CX - 34)} ${n(shoulderY + 30)} L ${n(CX - 34)} ${n(hemY - 20)}`,
+        `M ${n(CX + 34)} ${n(shoulderY + 30)} L ${n(CX + 34)} ${n(hemY - 20)}`,
+        `M ${n(CX - 82)} ${n(shoulderY + 2)} L ${n(CX - 20)} ${n(shoulderY + 74)} L ${n(CX + 20)} ${n(shoulderY + 74)} L ${n(CX + 82)} ${n(shoulderY + 2)}`,
+        // two chest pockets, one either side of the placket
+        `M ${n(CX - 150)} ${n(shoulderY + 176)} L ${n(CX - 52)} ${n(shoulderY + 176)} L ${n(CX - 52)} ${n(shoulderY + 268)} L ${n(CX - 150)} ${n(shoulderY + 268)} Z`,
+        `M ${n(CX + 52)} ${n(shoulderY + 176)} L ${n(CX + 150)} ${n(shoulderY + 176)} L ${n(CX + 150)} ${n(shoulderY + 268)} L ${n(CX + 52)} ${n(shoulderY + 268)} Z`,
+        // yoke seam across the shoulders
+        `M ${n(CX - 190)} ${n(shoulderY + 96)} C ${n(CX - 70)} ${n(shoulderY + 112)} ${n(CX + 70)} ${n(shoulderY + 112)} ${n(CX + 190)} ${n(shoulderY + 96)}`,
+      ],
+      dashes: [
+        `M ${n(CX - 150)} ${n(hemY - 40)} L ${n(CX + 150)} ${n(hemY - 40)}`,
+        `M ${n(CX - 34)} ${n(shoulderY + 300)} L ${n(CX - 34)} ${n(hemY - 40)}`,
+        `M ${n(CX + 34)} ${n(shoulderY + 300)} L ${n(CX + 34)} ${n(hemY - 40)}`,
+      ],
+      buttons: [
+        { x: CX, y: shoulderY + 130 },
+        { x: CX, y: shoulderY + 240 },
+        { x: CX, y: shoulderY + 350 },
+        { x: CX, y: shoulderY + 460 },
+        { x: CX, y: shoulderY + 570 },
+      ],
+      annotations: [
+        { x: CX, y: 214, label: "COLARINHO" },
+        { x: CX, y: hemY + 74, label: "BAINHA CURVA" },
+      ],
+      measure: { y: shoulderY + 150, from: CX - halfTop, to: CX + halfTop, label: "PEITO" },
+    };
+  },
+
+  /**
+   * PLEATED SKIRT — a trapezoid with pleats, not a t-shirt.
+   *
+   * A skirt drawn from the tee template is the clearest possible example of one
+   * garment type standing in for another, so it gets real geometry: waistband,
+   * flare, and pleat lines that stop at the waistband.
+   */
+  skirt: () => {
+    const waistY = 470;
+    const hemY = 1180;
+    const waistHalf = 150;
+    const hemHalf = 320;
+    const pleats = [-0.66, -0.33, 0.33, 0.66].map((f) => {
+      const xTop = CX + waistHalf * f;
+      const xHem = CX + hemHalf * f;
+      return `M ${n(xTop)} ${n(waistY + 34)} L ${n(xHem)} ${n(hemY - 30)}`;
+    });
+    return {
+      body: `M ${n(CX - waistHalf)} ${n(waistY)}
+             L ${n(CX + waistHalf)} ${n(waistY)}
+             L ${n(CX + hemHalf)} ${n(hemY)}
+             Q ${CX} ${n(hemY + 26)} ${n(CX - hemHalf)} ${n(hemY)} Z`,
+      sleeves: [],
+      lines: [
+        `M ${n(CX - waistHalf - 12)} ${n(waistY + 46)} L ${n(CX + waistHalf + 12)} ${n(waistY + 46)}`,
+        ...pleats,
+      ],
+      dashes: [`M ${n(CX - hemHalf + 10)} ${n(hemY - 58)} Q ${CX} ${n(hemY - 40)} ${n(CX + hemHalf - 10)} ${n(hemY - 58)}`],
+      annotations: [
+        { x: CX, y: waistY - 58, label: "CÓS ELÁSTICO" },
+        { x: CX, y: hemY + 74, label: "BAINHA 3 CM" },
+      ],
+      measure: { y: waistY + 130, from: CX - waistHalf, to: CX + waistHalf, label: "CINTURA" },
+    };
+  },
+
+  /**
+   * CHECKED SKIRT — the same cloth as the checked overshirt, so it keeps the
+   * skirt silhouette and the check pattern is applied over it.
+   */
+  "check-skirt": () => {
+    const t = TEMPLATES.skirt();
+    return {
+      ...t,
+      annotations: [
+        { x: CX, y: 470 - 58, label: "CÓS ELÁSTICO" },
+        { x: CX, y: 1180 + 74, label: "XADREZ · BAINHA 3 CM" },
+      ],
+    };
+  },
+
+  /**
+   * SCHOOL VEST — sleeveless, V-neck, with ribbed armholes. Distinct from the
+   * jacket by having no sleeves at all, which is what a parent checks.
+   */
+  vest: () => {
+    const shoulderY = 356;
+    const hemY = 1060;
+    const halfTop = 186;
+    const halfHem = 196;
+    const v = body({ shoulderY, hemY, halfTop, halfHem, neckDrop: 36, neckHalf: 72 });
+    return {
+      body: v,
+      sleeves: [],
+      lines: [
+        // V-neck, drawn over the body's own neckline
+        `M ${n(CX - 72)} ${n(shoulderY)} L ${CX} ${n(shoulderY + 210)} L ${n(CX + 72)} ${n(shoulderY)}`,
+        // armhole binding, inset from the side seam
+        `M ${n(CX - halfTop + 16)} ${n(shoulderY + 26)} C ${n(CX - halfTop + 34)} ${n(shoulderY + 150)} ${n(CX - halfTop + 30)} ${n(shoulderY + 250)} ${n(CX - halfTop + 22)} ${n(shoulderY + 300)}`,
+        `M ${n(CX + halfTop - 16)} ${n(shoulderY + 26)} C ${n(CX + halfTop - 34)} ${n(shoulderY + 150)} ${n(CX + halfTop - 30)} ${n(shoulderY + 250)} ${n(CX + halfTop - 22)} ${n(shoulderY + 300)}`,
+        // ribbed hem
+        `M ${n(CX - 170)} ${n(hemY - 40)} L ${n(CX + 170)} ${n(hemY - 40)}`,
+      ],
+      dashes: [
+        `M ${n(CX - 168)} ${n(hemY - 62)} L ${n(CX + 168)} ${n(hemY - 62)}`,
+        `M ${n(CX - 140)} ${n(shoulderY + 300)} L ${n(CX - 140)} ${n(hemY - 40)}`,
+        `M ${n(CX + 140)} ${n(shoulderY + 300)} L ${n(CX + 140)} ${n(hemY - 40)}`,
+      ],
+      annotations: [
+        { x: CX, y: 240, label: "GOLA EM V" },
+        { x: CX, y: hemY + 74, label: "CANELADO" },
+      ],
+      measure: { y: shoulderY + 150, from: CX - halfTop, to: CX + halfTop, label: "PEITO" },
+    };
+  },
+
+  /**
+   * TWO-PIECE SET — blazer + trousers, drawn together because that is how the
+   * school sells it: one reference, two garments on the list.
+   */
+  set: () => {
+    const shoulderY = 276;
+    const blazerHem = 700;
+    const halfTop = 148;
+    const halfHem = 162;
+    const blazer = body({
+      shoulderY,
+      hemY: blazerHem,
+      halfTop,
+      halfHem,
+      neckDrop: 40,
+      neckHalf: 62,
+    });
+    const sl = sleeve({ shoulderY, halfTop, length: 330, flare: 24, cuffW: 76 });
+    // The trousers start clear of the blazer hem; a suit where the two overlap
+    // reads as one strange garment, not as two pieces sold together.
+    const waistY = 800;
+    const trouserHem = 1240;
+    return {
+      body: blazer,
+      sleeves: [sl.d, mirror(sl.d)],
+      lines: [
+        sl.cuffLine, mirror(sl.cuffLine),
+        // blazer placket + lapels
+        `M ${CX} ${n(shoulderY + 60)} L ${CX} ${n(blazerHem - 10)}`,
+        `M ${n(CX - 62)} ${n(shoulderY)} L ${n(CX - 24)} ${n(shoulderY + 150)} L ${CX} ${n(shoulderY + 96)}`,
+        `M ${n(CX + 62)} ${n(shoulderY)} L ${n(CX + 24)} ${n(shoulderY + 150)} L ${CX} ${n(shoulderY + 96)}`,
+        // trousers: waistband + two legs
+        `M ${n(CX - 152)} ${waistY} L ${n(CX + 152)} ${waistY}`,
+        `M ${n(CX - 152)} ${waistY} L ${n(CX - 164)} ${trouserHem} L ${n(CX - 18)} ${trouserHem} L ${n(CX - 4)} ${n(waistY + 200)}`,
+        `M ${n(CX + 152)} ${waistY} L ${n(CX + 164)} ${trouserHem} L ${n(CX + 18)} ${trouserHem} L ${n(CX + 4)} ${n(waistY + 200)}`,
+      ],
+      dashes: [
+        `M ${n(CX - 152)} ${n(waistY + 34)} L ${n(CX + 152)} ${n(waistY + 34)}`,
+        `M ${n(CX - 60)} ${n(waistY + 40)} L ${n(CX - 62)} ${n(trouserHem - 50)}`,
+        `M ${n(CX + 60)} ${n(waistY + 40)} L ${n(CX + 62)} ${n(trouserHem - 50)}`,
+      ],
+      buttons: [
+        { x: CX, y: shoulderY + 200 },
+        { x: CX, y: shoulderY + 300 },
+      ],
+      annotations: [
+        { x: CX, y: 248, label: "BLAZER + CALÇA" },
+        { x: CX, y: trouserHem + 74, label: "CONJUNTO DE 2 PEÇAS" },
+      ],
+      measure: { y: shoulderY + 120, from: CX - halfTop, to: CX + halfTop, label: "PEITO" },
+    };
+  },
+
+  /** SCHOOL BOW — two loops and two tails. Worn at the collar, never a shirt. */
+  bow: () => {
+    const y = 660;
+    const loopW = 132;
+    const loopH = 78;
+    return {
+      body: `M ${CX} ${y}
+             C ${n(CX - loopW * 0.55)} ${n(y - loopH)} ${n(CX - loopW)} ${n(y - loopH * 0.7)} ${n(CX - loopW)} ${y}
+             C ${n(CX - loopW)} ${n(y + loopH * 0.7)} ${n(CX - loopW * 0.55)} ${n(y + loopH)} ${CX} ${y}
+             C ${n(CX + loopW * 0.55)} ${n(y - loopH)} ${n(CX + loopW)} ${n(y - loopH * 0.7)} ${n(CX + loopW)} ${y}
+             C ${n(CX + loopW)} ${n(y + loopH * 0.7)} ${n(CX + loopW * 0.55)} ${n(y + loopH)} ${CX} ${y} Z`,
+      sleeves: [],
+      lines: [
+        // centre knot
+        `M ${n(CX - 20)} ${n(y - 34)} L ${n(CX + 20)} ${n(y - 34)} L ${n(CX + 20)} ${n(y + 34)} L ${n(CX - 20)} ${n(y + 34)} Z`,
+        // tails
+        `M ${n(CX - 14)} ${n(y + 34)} L ${n(CX - 62)} ${n(y + 210)} L ${n(CX - 26)} ${n(y + 196)}`,
+        `M ${n(CX + 14)} ${n(y + 34)} L ${n(CX + 62)} ${n(y + 210)} L ${n(CX + 26)} ${n(y + 196)}`,
+      ],
+      dashes: [
+        `M ${n(CX - loopW + 18)} ${n(y - 26)} L ${n(CX - 26)} ${n(y - 8)}`,
+        `M ${n(CX + loopW - 18)} ${n(y - 26)} L ${n(CX + 26)} ${n(y - 8)}`,
+      ],
+      annotations: [
+        { x: CX, y: y - 128, label: "LAÇO DUPLO" },
+        { x: CX, y: y + 268, label: "FITA 4 CM" },
+      ],
+      measure: { y: y + 96, from: CX - loopW, to: CX + loopW, label: "LARGURA" },
+    };
+  },
+
+  /** PAIR OF SOCKS — two ribbed tubes, drawn side by side. Sold as a pair. */
+  socks: () => {
+    const tube = (cx) => {
+      const topY = 520;
+      const footY = 1120;
+      return {
+        body: `M ${n(cx - 58)} ${topY}
+               L ${n(cx + 58)} ${topY}
+               L ${n(cx + 52)} ${n(footY - 60)}
+               Q ${n(cx + 52)} ${footY} ${n(cx + 8)} ${footY}
+               L ${n(cx - 52)} ${footY}
+               Q ${n(cx - 92)} ${footY} ${n(cx - 92)} ${n(footY - 46)}
+               L ${n(cx - 58)} ${n(footY - 60)} Z`,
+        lines: [
+          `M ${n(cx - 58)} ${n(topY + 74)} L ${n(cx + 58)} ${n(topY + 74)}`,
+          `M ${n(cx - 56)} ${n(footY - 300)} L ${n(cx + 52)} ${n(footY - 300)}`,
+        ],
+        dashes: [
+          `M ${n(cx - 56)} ${n(topY + 34)} L ${n(cx + 56)} ${n(topY + 34)}`,
+          `M ${n(cx - 88)} ${n(footY - 30)} L ${n(cx + 6)} ${n(footY - 30)}`,
+        ],
+      };
+    };
+    const left = tube(CX - 132);
+    const right = tube(CX + 132);
+    return {
+      body: `${left.body} ${right.body}`,
+      sleeves: [],
+      lines: [...left.lines, ...right.lines],
+      dashes: [...left.dashes, ...right.dashes],
+      annotations: [
+        { x: CX, y: 452, label: "CANELADO 6 CM" },
+        { x: CX, y: 1240, label: "PAR DE MEIAS" },
+      ],
+      measure: { y: 690, from: CX - 190, to: CX + 190, label: "PAR" },
+    };
+  },
+
+  /** BELT — one long strap with a buckle frame. */
+  belt: () => {
+    const y = 700;
+    const left = CX - 400;
+    const right = CX + 330;
+    return {
+      body: `M ${left} ${n(y - 44)} L ${right} ${n(y - 44)} L ${right} ${n(y + 44)} L ${left} ${n(y + 44)} Z`,
+      sleeves: [],
+      lines: [
+        // buckle
+        `M ${n(right)} ${n(y - 70)} L ${n(right + 110)} ${n(y - 70)} L ${n(right + 110)} ${n(y + 70)} L ${n(right)} ${n(y + 70)}`,
+        `M ${n(right + 28)} ${n(y - 24)} L ${n(right + 96)} ${n(y - 24)}`,
+        // stitch line
+        `M ${n(left + 8)} ${n(y - 22)} L ${n(right - 4)} ${n(y - 22)}`,
+      ],
+      dashes: [`M ${n(left + 8)} ${n(y + 22)} L ${n(right - 4)} ${n(y + 22)}`],
+      holes: [-260, -150, -40, 70].map((dx) => ({ x: CX + dx, y })),
+      annotations: [
+        { x: CX - 40, y: y - 120, label: "COURO SINTÉTICO" },
+        { x: CX + 60, y: y + 150, label: "FIVELA METÁLICA" },
+      ],
+      measure: { y: y + 210, from: left, to: right, label: "COMPRIMENTO" },
+    };
+  },
 };
+
+/** Every garment type the plate generator can draw. Used by tests to prove the
+ *  catalogue and the drawing code never drift apart. */
+export const PLATE_TYPES = Object.freeze(Object.keys(TEMPLATES));
 
 /* -------------------------------- plate --------------------------------- */
 
@@ -424,7 +707,18 @@ const slugHash = (slug) => {
 };
 
 export function flatSvg({ slug, type, surface = "paper", accent = "#7c8fa5", swatch, refLabel }) {
-  const template = TEMPLATES[type] ?? TEMPLATES.tee;
+  /*
+   * No silent fallback.
+   *
+   * This used to be `TEMPLATES[type] ?? TEMPLATES.tee`, which is how a skirt, a
+   * vest and a pair of socks all ended up drawn as t-shirts: a wrong drawing is
+   * worse than a failed build, because nobody notices it. An unknown type is now
+   * a hard error at seed time.
+   */
+  const template = TEMPLATES[type];
+  if (!template) {
+    throw new Error(`tipo de artigo sem desenho: ${type} (${slug}). Adicione um template.`);
+  }
   const t = template();
   const s = SURFACES[surface] ?? SURFACES.paper;
   const seed = slugHash(slug);
@@ -432,6 +726,9 @@ export function flatSvg({ slug, type, surface = "paper", accent = "#7c8fa5", swa
   const ink = s.ink;
   const clothTint = isDark ? "#ffffff" : "#000000";
   const chip = swatch ?? accent;
+  // The checked cloth is drawn as cloth, never as a flat dye: the pattern is
+  // what makes it "xadrez", so the colour's note and the image agree.
+  const checked = type === "check-shirt" || type === "check-skirt";
 
   const measure = t.measure
     ? `<g stroke="${ink}" stroke-opacity="0.32" stroke-width="1.2" fill="none">
@@ -450,6 +747,13 @@ export function flatSvg({ slug, type, surface = "paper", accent = "#7c8fa5", swa
         <text x="${a.x}" y="${a.y}" text-anchor="${a.anchor ?? "middle"}" font-family="monospace"
               font-size="16" letter-spacing="3.4" fill="${ink}" fill-opacity="0.4">${esc(a.label)}</text>
       </g>`,
+    )
+    .join("");
+
+  const holes = (t.holes ?? [])
+    .map(
+      (h) =>
+        `<circle cx="${h.x}" cy="${h.y}" r="6" fill="none" stroke="${ink}" stroke-opacity="0.5" stroke-width="1.5"/>`,
     )
     .join("");
 
@@ -477,6 +781,15 @@ export function flatSvg({ slug, type, surface = "paper", accent = "#7c8fa5", swa
     <pattern id="grid-major" width="200" height="200" patternUnits="userSpaceOnUse">
       <path d="M 200 0 L 0 0 0 200" fill="none" stroke="${s.grid}" stroke-opacity="${isDark ? 0.09 : 0.07}" stroke-width="1.4"/>
     </pattern>
+    <pattern id="check" width="76" height="76" patternUnits="userSpaceOnUse">
+      <!-- woven check: two warp + two weft bands, overlapping darker at crossings -->
+      <rect width="76" height="76" fill="${chip}" fill-opacity="0.16"/>
+      <rect width="30" height="76" fill="${chip}" fill-opacity="0.34"/>
+      <rect width="76" height="30" fill="${chip}" fill-opacity="0.34"/>
+      <rect width="8" height="76" x="46" fill="${ink}" fill-opacity="0.16"/>
+      <rect width="76" height="8" y="46" fill="${ink}" fill-opacity="0.16"/>
+      <rect width="30" height="30" fill="${ink}" fill-opacity="0.14"/>
+    </pattern>
     <filter id="grain">
       <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="${seed % 900}" stitchTiles="stitch"/>
       <feColorMatrix type="saturate" values="0"/>
@@ -490,13 +803,25 @@ export function flatSvg({ slug, type, surface = "paper", accent = "#7c8fa5", swa
 
   <!-- cloth -->
   <g>
+    ${checked
+      ? `<g clip-path="none">${[t.body, ...t.sleeves]
+          .map((d) => `<path d="${d}" fill="url(#check)" fill-opacity="0.9"/>`)
+          .join("")}</g>`
+      : ""}
     <path d="${t.body}" fill="${clothTint}" fill-opacity="${isDark ? 0.055 : 0.035}"
           stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9"/>
+    <!-- The colour, actually on the cloth. A plate that shows only an outline
+         and a 3 % swatch cannot be told apart from the next colour, which is
+         exactly the confusion this store must not create. The checked cloth is
+         the exception: its pattern already is the cloth, so a flat wash would
+         mute the very thing that makes it "xadrez". -->
+    ${checked ? "" : `<path d="${t.body}" fill="${chip}" fill-opacity="${isDark ? 0.5 : 0.42}"/>`}
     ${t.sleeves
       .map(
         (d) =>
           `<path d="${d}" fill="${clothTint}" fill-opacity="${isDark ? 0.055 : 0.035}"
-                 stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9"/>`,
+                 stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9"/>
+           ${checked ? "" : `<path d="${d}" fill="${chip}" fill-opacity="${isDark ? 0.5 : 0.42}"/>`}`,
       )
       .join("")}
     ${(t.lines ?? [])
@@ -513,6 +838,7 @@ export function flatSvg({ slug, type, surface = "paper", accent = "#7c8fa5", swa
       )
       .join("")}
     ${buttons}
+    ${holes}
   </g>
 
   ${measure}

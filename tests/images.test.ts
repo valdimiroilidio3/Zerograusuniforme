@@ -16,7 +16,14 @@ const MANIFEST = path.join(ROOT, "public", "media", "manifest.json");
 interface Manifest {
   products: Record<
     string,
-    { base: string; width: number; height: number; blurData: string }
+    {
+      base: string;
+      width: number;
+      height: number;
+      blurData: string;
+      slug?: string;
+      colour?: string | null;
+    }
   >;
   hero: { base: string; poster: string }[];
 }
@@ -82,6 +89,43 @@ describe("media pipeline", () => {
       }
       expect(fs.existsSync(path.join(ROOT, "public", entry.poster))).toBe(true);
     }
+  });
+
+  it("names every product photo for a real product and colour", async () => {
+    const { products } = loadManifest();
+    const { PRODUCTS, SCHOOL_COLOURS } = await import("../scripts/lib/catalogue.mjs");
+    const bySlug = new Map(PRODUCTS.map((p: { slug: string }) => [p.slug, p]));
+    const failures: string[] = [];
+
+    for (const [key, entry] of Object.entries(products)) {
+      // "<product>--<colour>": a photograph must state which colour it shows,
+      // because one colour's photo may never stand in for another's.
+      const [slug, colourCode] = key.split("--");
+      const product = bySlug.get(slug) as
+        | { palette: Array<{ code: string }> }
+        | undefined;
+
+      if (!colourCode) {
+        failures.push(`${key}: sem cor no nome (usar "<artigo>--<cor>")`);
+        continue;
+      }
+      if (!product) {
+        failures.push(`${key}: "${slug}" não é um artigo do catálogo`);
+        continue;
+      }
+      if (!SCHOOL_COLOURS[colourCode]) {
+        failures.push(`${key}: "${colourCode}" não é uma cor do livro`);
+        continue;
+      }
+      if (!product.palette.some((p) => p.code === colourCode)) {
+        failures.push(`${key}: "${slug}" não existe nessa cor`);
+      }
+      if (entry.slug !== slug || entry.colour !== colourCode) {
+        failures.push(`${key}: manifest discorda do nome do ficheiro`);
+      }
+    }
+
+    expect(failures).toEqual([]);
   });
 
   it("keeps masters small enough to commit", () => {
