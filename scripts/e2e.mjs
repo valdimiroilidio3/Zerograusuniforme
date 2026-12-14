@@ -115,6 +115,31 @@ async function main() {
     /<meta name="robots" content="noindex/.test(productHtml),
     "robots meta",
   );
+  /*
+   * The photograph must answer the swatch.
+   *
+   * Gallery images carry the display colour ("Azul-marinho") and the picker's
+   * swatches use the same string. Storing the slug instead disabled the swap
+   * silently: the page still rendered, it just always showed the first colour.
+   * The first photo for a colour is seeded ahead of its plate, so the colour
+   * the page opens on is the one the HTML must already point at.
+   */
+  const colourGallery = await fetch(`${BASE}/produto/saia-de-uniforme`);
+  const colourHtml = await colourGallery.text();
+  check(
+    "product opens on its own colourway photo",
+    /saia-de-uniforme--azul-marinho-\d+\.(?:avif|webp)/.test(colourHtml),
+    "fotografia da cor inicial",
+  );
+  // The serialised props arrive with RSC's backslash escaping, so normalise
+  // before matching: the value itself is what matters, not its transport form.
+  const unescaped = colourHtml.replace(/\\"/g, '"');
+  check(
+    "colourways are labelled for the swatch, not by slug",
+    unescaped.includes('"color":"Azul-marinho"') &&
+      !unescaped.includes('"color":"azul-marinho"'),
+    "cor da imagem = nome da variante",
+  );
   const missing = await fetch(`${BASE}/produto/nao-existe-este-artigo`);
   check("unknown product 404", missing.status === 404);
 

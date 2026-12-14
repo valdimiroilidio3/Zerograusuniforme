@@ -1,5 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { clsx } from "clsx";
 import { ArrowRight, WhatsAppIcon } from "@/components/ui/marks";
+import { HeroRotator } from "./hero-rotator";
 import { ButtonLink } from "@/components/ui/button";
 import { STORE } from "@/lib/constants";
 
@@ -20,40 +25,31 @@ import { STORE } from "@/lib/constants";
 export function Hero({
   whatsapp,
   productCount,
+  images,
 }: {
   whatsapp: string | null;
   productCount: number;
+  /** Hero stills from the manifest. First one is the LCP and is preloaded. */
+  images: { base: string; poster: string; alt: string }[];
 }) {
+  // Hero is a client component only because the frame indicators track the
+  // rotator. Every image inside still renders server-side on first paint.
+  const [frame, setFrame] = useState(0);
+  // Choosing a frame by hand stops the rotation; otherwise the timer would
+  // replace the chosen image almost immediately, which reads as a bug.
+  const [pinned, setPinned] = useState(false);
+
   return (
     <section
       aria-labelledby="hero-title"
       className="relative -mt-[calc(var(--header-h)+26px)] overflow-hidden bg-ink"
     >
       {/*
-        The picture is a plain <picture> with a preloaded AVIF: it is the LCP
-        element, so it must not wait for a client component to hydrate.
+        Three stills, cross-fading. The first is preloaded from the page head and
+        rendered eagerly; the other two are lazy, so the hero is never three
+        images on a phone's data plan.
       */}
-      <picture>
-        <source
-          type="image/avif"
-          srcSet="/media/hero/hero-01-960.avif 960w, /media/hero/hero-01-1600.avif 1600w, /media/hero/hero-01-2400.avif 2400w"
-          sizes="100vw"
-        />
-        <source
-          type="image/webp"
-          srcSet="/media/hero/hero-01-960.webp 960w, /media/hero/hero-01-1600.webp 1600w, /media/hero/hero-01-2400.webp 2400w"
-          sizes="100vw"
-        />
-        <img
-          src="/media/hero/hero-01-1600.webp"
-          alt="Camisa de uniforme escolar branca suspensa sobre fundo escuro"
-          width={1600}
-          height={900}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-center"
-        />
-      </picture>
+      <HeroRotator images={images} index={frame} onIndexChange={setFrame} paused={pinned} />
 
       {/* Legibility grade: dense on the left where the type sits, clearing to
           the right so the garment stays fully visible. */}
@@ -137,6 +133,29 @@ export function Hero({
               </div>
             ))}
           </dl>
+
+          {/* Frame indicators, in the flow of the bottom band: one segment per
+              still. They report position and let the shopper stop on a frame. */}
+          {images.length > 1 && (
+            <div className="flex items-center gap-1.5" role="group" aria-label="Imagens do hero">
+              {images.map((image, i) => (
+                <button
+                  key={image.base}
+                  type="button"
+                  onClick={() => {
+                    setFrame(i);
+                    setPinned(true);
+                  }}
+                  aria-label={`Imagem ${i + 1} de ${images.length}`}
+                  aria-current={i === frame}
+                  className={clsx(
+                    "h-[3px] w-9 transition-colors duration-300",
+                    i === frame ? "bg-signal" : "bg-bone/30 hover:bg-bone/60",
+                  )}
+                />
+              ))}
+            </div>
+          )}
 
           {/*
             Section rail. Sits in the bottom band rather than beside the
