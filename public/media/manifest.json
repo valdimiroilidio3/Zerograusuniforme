@@ -8,6 +8,22 @@
       "slug": "blusao-de-fato",
       "colour": "azul-marinho"
     },
+    "bone-escolar--azul-marinho": {
+      "base": "/media/products/bone-escolar--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAQCdASoMAA8AA8BmJZwAAudQXUb8AP70Ibs6RQXM3nOgB2qglzCBAAA=",
+      "slug": "bone-escolar",
+      "colour": "azul-marinho"
+    },
+    "bone-escolar--verde-escola": {
+      "base": "/media/products/bone-escolar--verde-escola",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAwAgCdASoMAA8AA8BmJZQCdAEPAfVl7YS4AAD+7D31m2ups257gT0sT/YySJ0ur4kfPWAA",
+      "slug": "bone-escolar",
+      "colour": "verde-escola"
+    },
     "calca-de-fato--azul-marinho": {
       "base": "/media/products/calca-de-fato--azul-marinho",
       "width": 840,
@@ -104,6 +120,22 @@
       "slug": "casaco-de-uniforme",
       "colour": "verde-escola"
     },
+    "cinto-escolar--caqui": {
+      "base": "/media/products/cinto-escolar--caqui",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoMAA8AA8BmJZQCdADc+aMUKuqgAP7w32duphLwtf2vW/ZyMTjveet8tQFKwr/UtxuUFrLN7vAAAA==",
+      "slug": "cinto-escolar",
+      "colour": "caqui"
+    },
+    "cinto-escolar--preto": {
+      "base": "/media/products/cinto-escolar--preto",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAABwAQCdASoMAA8AA8BmJZ1/2AHhAAD+8FvdFHR4/eM28NdbkGHoGneta7ldj8AA",
+      "slug": "cinto-escolar",
+      "colour": "preto"
+    },
     "colete-de-uniforme--azul-marinho": {
       "base": "/media/products/colete-de-uniforme--azul-marinho",
       "width": 840,
@@ -175,6 +207,30 @@
       "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABwAQCdASoMAA8AA8BmJYgCdAF1AAD+8LUmGnDt/uH/YAVcpI0cfIev87uIgda5HZxikDAA",
       "slug": "laco-de-uniforme",
       "colour": "vermelho-escola"
+    },
+    "laco-de-uniforme--xadrez": {
+      "base": "/media/products/laco-de-uniforme--xadrez",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoMAA8AA8BmJZwAAuX5CtmAAP71cpomVvwvb0Gcad4wwUzf2n4XYgNIeGbOMUAA",
+      "slug": "laco-de-uniforme",
+      "colour": "xadrez"
+    },
+    "meias-escolares--azul-marinho": {
+      "base": "/media/products/meias-escolares--azul-marinho",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRi4AAABXRUJQVlA4ICIAAAAwAQCdASoMAA8AA8BmJZwAA3AA/vB1n+evAWfCF3rBgAAA",
+      "slug": "meias-escolares",
+      "colour": "azul-marinho"
+    },
+    "meias-escolares--branco": {
+      "base": "/media/products/meias-escolares--branco",
+      "width": 840,
+      "height": 1050,
+      "blurData": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoMAA8AA8BmJaQAAutLdAZbAAD+3aAS+jIyxEslBXhmNznoKF6za+wq+/JIg+ivNZ0nSBsdHCRgdCYl3UBgAAAA",
+      "slug": "meias-escolares",
+      "colour": "branco"
     },
     "polo-escolar--azul-marinho": {
       "base": "/media/products/polo-escolar--azul-marinho",
