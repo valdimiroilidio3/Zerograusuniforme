@@ -1,3 +1,2 @@
-import { redirect } from "next/navigation";
-// Direct legacy links lead to the current store information.
-export default function AboutPage() { redirect("/contacto"); }
+import Link from "next/link";
+export default function AboutPage() { return <div className="bg-[#faf9f6] text-[#102e42]"><div className="shell max-w-5xl py-24 sm:py-32"><p className="text-xs uppercase tracking-[.2em] text-[#537585]">ZERO GRAUS / A marca</p><h1 className="mt-8 font-serif text-[clamp(3.5rem,8vw,7rem)] leading-[1.02]">Feito para acompanhar.</h1><p className="mt-8 max-w-2xl text-lg leading-8 text-[#526970]">Descubra as peças da ZERO GRAUS e encontre o uniforme adequado para cada etapa. Para tamanhos, disponibilidade e informação sobre as peças, fale directamente com a nossa equipa.</p><Link href="/catalogo" className="mt-10 inline-flex min-h-14 items-center bg-[#102e42] px-6 text-xs uppercase tracking-widest text-white">Explorar coleção ↗</Link></div></div>; }

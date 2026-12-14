@@ -5,6 +5,7 @@ import "@fontsource-variable/archivo/wght.css";
 import "../globals.css";
 import { SITE, siteUrl } from "@/lib/site";
 import StoreShell from "./store-shell";
+import { EnquiryProvider } from "@/components/catalog/enquiry-provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -50,7 +51,7 @@ export default function StoreRootLayout({ children }: { children: React.ReactNod
         >
           Saltar para o conteúdo
         </a>
-        <StoreShell>{children}</StoreShell>
+        <EnquiryProvider><StoreShell>{children}</StoreShell></EnquiryProvider>
       </body>
     </html>
   );
